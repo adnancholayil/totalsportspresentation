@@ -13,7 +13,7 @@ const KEYS = {
   PROJECTOR_SETTINGS: 'spl_demo_projector_settings_v1',
   CARD_THEME:         'spl_demo_card_theme_v1',
   GK_CARD_THEME:      'spl_demo_gk_card_theme_v1',
-  SEEDED:             'spl_demo_seeded_v2',
+  SEEDED:             'spl_demo_seeded_v3',
   AUDIO_MUTED:        'spl_demo_audio_muted_v1'
 };
 

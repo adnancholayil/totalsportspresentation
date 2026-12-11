@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { tournamentService } from '../services/tournamentService';
 import { teamService } from '../services/teamService';
 import { playerService } from '../services/playerService';
@@ -17,16 +17,24 @@ export const TournamentProvider = ({ children }) => {
   const [players, setPlayers] = useState([]);
   const [history, setHistory] = useState([]);
 
-  const refreshData = () => {
+  const refreshTimerRef = useRef(null);
+
+  const refreshData = useCallback(() => {
     setTournament(tournamentService.getTournament());
     setTeams(teamService.getTeams());
     setPlayers(playerService.getPlayers());
     setHistory(storageService.getAuctionHistory());
-  };
+  }, []);
 
   useEffect(() => {
     refreshData();
-    const handleUpdate = () => refreshData();
+    const handleUpdate = () => {
+      if (refreshTimerRef.current) return;
+      refreshTimerRef.current = requestAnimationFrame(() => {
+        refreshTimerRef.current = null;
+        refreshData();
+      });
+    };
     window.addEventListener('storage', handleUpdate);
     window.addEventListener('teams-updated', handleUpdate);
     window.addEventListener('players-updated', handleUpdate);
@@ -35,11 +43,12 @@ export const TournamentProvider = ({ children }) => {
 
     const unsub = broadcastBus.subscribe((msg) => {
       if (msg?.type === 'TOURNAMENT_UPDATED') {
-        refreshData();
+        handleUpdate();
       }
     });
 
     return () => {
+      if (refreshTimerRef.current) cancelAnimationFrame(refreshTimerRef.current);
       window.removeEventListener('storage', handleUpdate);
       window.removeEventListener('teams-updated', handleUpdate);
       window.removeEventListener('players-updated', handleUpdate);
@@ -47,7 +56,7 @@ export const TournamentProvider = ({ children }) => {
       window.removeEventListener('tournament-updated', handleUpdate);
       if (unsub) unsub();
     };
-  }, []);
+  }, [refreshData]);
 
   const updateTournament = (updates) => {
     const updated = tournamentService.updateTournament(updates);
@@ -133,29 +142,29 @@ export const TournamentProvider = ({ children }) => {
     return updated;
   };
 
+  const contextValue = useMemo(() => ({
+    tournament,
+    teams,
+    players,
+    history,
+    refreshData,
+    updateTournament,
+    addTeam,
+    updateTeam,
+    deleteTeam,
+    setAllTeamsStartingBudget,
+    addPlayer,
+    updatePlayer,
+    deletePlayer,
+    importBulkPlayers,
+    resetAllData,
+    resetAllTransfers,
+    revertTransfer,
+    setCurrency
+  }), [tournament, teams, players, history, refreshData]);
+
   return (
-    <TournamentContext.Provider
-      value={{
-        tournament,
-        teams,
-        players,
-        history,
-        refreshData,
-        updateTournament,
-        addTeam,
-        updateTeam,
-        deleteTeam,
-        setAllTeamsStartingBudget,
-        addPlayer,
-        updatePlayer,
-        deletePlayer,
-        importBulkPlayers,
-        resetAllData,
-        resetAllTransfers,
-        revertTransfer,
-        setCurrency
-      }}
-    >
+    <TournamentContext.Provider value={contextValue}>
       {children}
     </TournamentContext.Provider>
   );

@@ -148,7 +148,7 @@ export const buildDemoPlayers = () => [
     basePrice: 600,
     category: 'Goalkeeper',
     shortBio: 'Commanding goalkeeper with elite shot-stopping reflexes.',
-    photoUrl: '/assets/players/Thibaut-Courtois-Real-Madrid-Goalkeeper-8226.png',
+    photoUrl: '/assets/players/showcase_courtois.webp',
     presentationPng: '',
     status: 'UPCOMING',
     teamId: null,

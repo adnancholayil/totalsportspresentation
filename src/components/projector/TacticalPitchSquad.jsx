@@ -442,7 +442,7 @@ export const TacticalPitchSquad = ({
 
       {/* ── 1. FULL-SCREEN 3D STADIUM PITCH BACKGROUND ── */}
       <img
-        src="/assets/tactical_pitch_3d.jpg"
+        src="/assets/tactical_pitch_3d.webp"
         alt="3D Tactical Stadium Pitch"
         className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
       />

@@ -58,10 +58,10 @@ export const createRealisticPlayerPortrait = (name = 'Player', position = 'ST', 
 
   // Real cutouts if available
   if (cleanName.includes('courtois')) {
-    return '/assets/players/Thibaut-Courtois-Real-Madrid-Goalkeeper-8226.png';
+    return '/assets/players/showcase_courtois.webp';
   }
   if (cleanName.includes('rooney') || cleanName.includes('roony')) {
-    return '/assets/players/roony.png';
+    return '/assets/players/showcase_roony.webp';
   }
 
   const posUpper = (position || 'ST').toUpperCase();

@@ -14,7 +14,7 @@ import React, { useMemo, useState, useEffect } from 'react';
  * Includes atmospheric lighting, spotlight cone, and dark vignette shading.
  */
 export const STADIUM_IMAGES = [
-  '/assets/stedium/stedium2.png',
+  '/assets/stedium/stedium2.webp',
 ];
 
 export const getRandomStadiumImage = () => {

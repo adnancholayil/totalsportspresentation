@@ -268,139 +268,103 @@ export const EFootballCard = ({
             <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
           </linearGradient>
 
-          {/* Dynamic keyframes for Sheen & Glints (Custom Speed, Size, Opacity, and Lag) */}
-          <style>{`
-            @keyframes sheenAnim-${idSuffix} {
-              0% {
-                transform: translateX(-160%) skewX(-25deg);
-                opacity: 0;
+          {/* Dynamic keyframes only when active effects are enabled */}
+          {effectsOn && (cfg.fxSurfaceSheen !== false || cfg.fxGlintStars !== false) && (
+            <style>{`
+              ${cfg.fxSurfaceSheen !== false ? `
+              @keyframes sheenAnim-${idSuffix} {
+                0% { transform: translateX(-160%) skewX(-25deg); opacity: 0; }
+                ${Math.max(4, Math.round(sweepPercent * 0.2))}% { opacity: ${Number((sheenOpacity * fxIntensity).toFixed(3))}; }
+                ${Math.max(10, Math.round(sweepPercent * 0.55))}% { opacity: ${Number((sheenOpacity * fxIntensity).toFixed(3))}; }
+                ${Math.max(16, Math.round(sweepPercent * 0.88))}% { opacity: ${Number((sheenOpacity * fxIntensity * 0.5).toFixed(3))}; }
+                ${Math.max(20, sweepPercent)}% { transform: translateX(280%) skewX(-25deg); opacity: 0; }
+                100% { transform: translateX(280%) skewX(-25deg); opacity: 0; }
               }
-              ${Math.max(4, Math.round(sweepPercent * 0.2))}% {
-                opacity: ${Number((sheenOpacity * fxIntensity).toFixed(3))};
+              .sheen-run-${idSuffix} {
+                animation: sheenAnim-${idSuffix} ${totalSheenCycle}s ease-in-out infinite;
+                mix-blend-mode: overlay;
+                pointer-events: none;
+              }` : ''}
+              ${cfg.fxGlintStars !== false ? `
+              @keyframes glintStar1-${idSuffix} {
+                0% { opacity: 0.1; transform: scale(${0.5 * glintScale}) rotate(0deg); }
+                ${Math.round(glintActivePercent * 0.5)}% { opacity: ${Number((glintOpacity * fxIntensity).toFixed(3))}; transform: scale(${1.3 * glintScale}) rotate(90deg); }
+                ${glintActivePercent}% { opacity: 0; transform: scale(${0.4 * glintScale}) rotate(180deg); }
+                100% { opacity: 0; transform: scale(${0.4 * glintScale}) rotate(180deg); }
               }
-              ${Math.max(10, Math.round(sweepPercent * 0.55))}% {
-                opacity: ${Number((sheenOpacity * fxIntensity).toFixed(3))};
+              .glint-run1-${idSuffix} {
+                animation: glintStar1-${idSuffix} ${totalGlintCycle}s ease-in-out infinite;
+                transform-origin: center center;
               }
-              ${Math.max(16, Math.round(sweepPercent * 0.88))}% {
-                opacity: ${Number((sheenOpacity * fxIntensity * 0.5).toFixed(3))};
+              @keyframes glintStar2-${idSuffix} {
+                0% { opacity: 0; transform: scale(${0.4 * glintScale}) rotate(0deg); }
+                ${Math.round(glintActivePercent * 0.3)}% { opacity: 0; transform: scale(${0.4 * glintScale}) rotate(0deg); }
+                ${Math.round(glintActivePercent * 0.7)}% { opacity: ${Number((glintOpacity * fxIntensity).toFixed(3))}; transform: scale(${1.25 * glintScale}) rotate(90deg); }
+                ${glintActivePercent}% { opacity: 0; transform: scale(${0.4 * glintScale}) rotate(180deg); }
+                100% { opacity: 0; transform: scale(${0.4 * glintScale}) rotate(180deg); }
               }
-              ${Math.max(20, sweepPercent)}% {
-                transform: translateX(280%) skewX(-25deg);
-                opacity: 0;
-              }
-              100% {
-                transform: translateX(280%) skewX(-25deg);
-                opacity: 0;
-              }
-            }
-            .sheen-run-${idSuffix} {
-              animation: sheenAnim-${idSuffix} ${totalSheenCycle}s ease-in-out infinite;
-              mix-blend-mode: overlay;
-              pointer-events: none;
-            }
-            @keyframes glintStar1-${idSuffix} {
-              0% {
-                opacity: 0.1;
-                transform: scale(${0.5 * glintScale}) rotate(0deg);
-              }
-              ${Math.round(glintActivePercent * 0.5)}% {
-                opacity: ${Number((glintOpacity * fxIntensity).toFixed(3))};
-                transform: scale(${1.3 * glintScale}) rotate(90deg);
-                filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px rgba(255, 255, 255, 0.8));
-              }
-              ${glintActivePercent}% {
-                opacity: 0;
-                transform: scale(${0.4 * glintScale}) rotate(180deg);
-              }
-              100% {
-                opacity: 0;
-                transform: scale(${0.4 * glintScale}) rotate(180deg);
-              }
-            }
-            .glint-run1-${idSuffix} {
-              animation: glintStar1-${idSuffix} ${totalGlintCycle}s ease-in-out infinite;
-              transform-origin: center center;
-            }
-            @keyframes glintStar2-${idSuffix} {
-              0% {
-                opacity: 0;
-                transform: scale(${0.4 * glintScale}) rotate(0deg);
-              }
-              ${Math.round(glintActivePercent * 0.3)}% {
-                opacity: 0;
-                transform: scale(${0.4 * glintScale}) rotate(0deg);
-              }
-              ${Math.round(glintActivePercent * 0.7)}% {
-                opacity: ${Number((glintOpacity * fxIntensity).toFixed(3))};
-                transform: scale(${1.25 * glintScale}) rotate(90deg);
-                filter: drop-shadow(0 0 6px #ffffff) drop-shadow(0 0 12px rgba(255, 255, 255, 0.8));
-              }
-              ${glintActivePercent}% {
-                opacity: 0;
-                transform: scale(${0.4 * glintScale}) rotate(180deg);
-              }
-              100% {
-                opacity: 0;
-                transform: scale(${0.4 * glintScale}) rotate(180deg);
-              }
-            }
-            .glint-run2-${idSuffix} {
-              animation: glintStar2-${idSuffix} ${totalGlintCycle}s ease-in-out infinite;
-              transform-origin: center center;
-            }
-          `}</style>
+              .glint-run2-${idSuffix} {
+                animation: glintStar2-${idSuffix} ${totalGlintCycle}s ease-in-out infinite;
+                transform-origin: center center;
+              }` : ''}
+            `}</style>
+          )}
 
           {/* Rainbow Holographic Foil */}
-          <linearGradient id={`holo-foil-${idSuffix}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#ff0080" stopOpacity="0.25" />
-            <stop offset="25%" stopColor="#7928ca" stopOpacity="0.2" />
-            <stop offset="50%" stopColor="#0070f3" stopOpacity="0.25" />
-            <stop offset="75%" stopColor="#00dfd8" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="#ff4d4d" stopOpacity="0.25" />
-          </linearGradient>
+          {effectsOn && cfg.fxHoloFoil && (
+            <linearGradient id={`holo-foil-${idSuffix}`} x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#ff0080" stopOpacity="0.25" />
+              <stop offset="25%" stopColor="#7928ca" stopOpacity="0.2" />
+              <stop offset="50%" stopColor="#0070f3" stopOpacity="0.25" />
+              <stop offset="75%" stopColor="#00dfd8" stopOpacity="0.2" />
+              <stop offset="100%" stopColor="#ff4d4d" stopOpacity="0.25" />
+            </linearGradient>
+          )}
 
-          {/* Geometric Texture (Subtle triangles) */}
-          <pattern id={`texture-geometric-${idSuffix}`} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
-            <polygon points="30,0 60,30 30,60 0,30" fill="rgba(255,255,255,0.03)" />
-            <polygon points="15,15 45,15 30,45" fill="rgba(0,0,0,0.02)" />
-          </pattern>
-
-          {/* Hexagon texture (Modern) */}
-          <pattern id={`texture-modern-${idSuffix}`} width="28" height="48" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)">
-            <path d="M14 0 L28 8 L28 24 L14 32 L0 24 L0 8 Z M14 48 L28 40 L28 24 L14 32 L0 24 L0 40 Z" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
-          </pattern>
-
-          {/* Waves (Organic) */}
-          <pattern id={`texture-organic-${idSuffix}`} width="100" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
-            <path d="M0 20 Q25 0 50 20 T100 20" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
-          </pattern>
-
-          {/* Circuit Board (Circuit) */}
-          <pattern id={`texture-circuit-${idSuffix}`} width="60" height="60" patternUnits="userSpaceOnUse">
-            <path d="M10 10 L30 10 L40 20 L40 50 M20 30 L50 30" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-            <circle cx="10" cy="10" r="2" fill="rgba(255,255,255,0.15)" />
-            <circle cx="40" cy="20" r="2" fill="rgba(255,255,255,0.15)" />
-            <circle cx="20" cy="30" r="2" fill="rgba(255,255,255,0.15)" />
-          </pattern>
-
-          {/* Carbon Fiber (Carbon) */}
-          <pattern id={`texture-carbon-${idSuffix}`} width="8" height="8" patternUnits="userSpaceOnUse">
-            <rect width="4" height="4" fill="rgba(255,255,255,0.03)" />
-            <rect x="4" y="4" width="4" height="4" fill="rgba(255,255,255,0.03)" />
-            <path d="M0 0 L4 4 M4 0 L0 4 M4 4 L8 8 M8 4 L4 8" stroke="rgba(0,0,0,0.1)" strokeWidth="0.5" />
-          </pattern>
-
-          {/* Halftone Dots (Halftone) */}
-          <pattern id={`texture-halftone-${idSuffix}`} width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-            <circle cx="4" cy="4" r="1.5" fill="rgba(255,255,255,0.08)" />
-            <circle cx="12" cy="12" r="3" fill="rgba(255,255,255,0.08)" />
-          </pattern>
-
-          {/* Topo Map (Topo) */}
-          <pattern id={`texture-topo-${idSuffix}`} width="100" height="100" patternUnits="userSpaceOnUse">
-            <path d="M0 50 Q25 25 50 50 T100 50 M0 70 Q25 45 50 70 T100 70 M0 30 Q25 5 50 30 T100 30" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-            <path d="M30 0 Q55 25 30 50 T30 100" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-          </pattern>
+          {/* Render only the active design texture pattern */}
+          {(cfg?.frontSideDesign === 'geometric' || !cfg?.frontSideDesign) && (
+            <pattern id={`texture-geometric-${idSuffix}`} width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+              <polygon points="30,0 60,30 30,60 0,30" fill="rgba(255,255,255,0.03)" />
+              <polygon points="15,15 45,15 30,45" fill="rgba(0,0,0,0.02)" />
+            </pattern>
+          )}
+          {cfg?.frontSideDesign === 'modern' && (
+            <pattern id={`texture-modern-${idSuffix}`} width="28" height="48" patternUnits="userSpaceOnUse" patternTransform="scale(0.8)">
+              <path d="M14 0 L28 8 L28 24 L14 32 L0 24 L0 8 Z M14 48 L28 40 L28 24 L14 32 L0 24 L0 40 Z" fill="none" stroke="rgba(255,255,255,0.05)" strokeWidth="1" />
+            </pattern>
+          )}
+          {cfg?.frontSideDesign === 'organic' && (
+            <pattern id={`texture-organic-${idSuffix}`} width="100" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
+              <path d="M0 20 Q25 0 50 20 T100 20" fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="1" />
+            </pattern>
+          )}
+          {cfg?.frontSideDesign === 'circuit' && (
+            <pattern id={`texture-circuit-${idSuffix}`} width="60" height="60" patternUnits="userSpaceOnUse">
+              <path d="M10 10 L30 10 L40 20 L40 50 M20 30 L50 30" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <circle cx="10" cy="10" r="2" fill="rgba(255,255,255,0.15)" />
+              <circle cx="40" cy="20" r="2" fill="rgba(255,255,255,0.15)" />
+              <circle cx="20" cy="30" r="2" fill="rgba(255,255,255,0.15)" />
+            </pattern>
+          )}
+          {cfg?.frontSideDesign === 'carbon' && (
+            <pattern id={`texture-carbon-${idSuffix}`} width="8" height="8" patternUnits="userSpaceOnUse">
+              <rect width="4" height="4" fill="rgba(255,255,255,0.03)" />
+              <rect x="4" y="4" width="4" height="4" fill="rgba(255,255,255,0.03)" />
+              <path d="M0 0 L4 4 M4 0 L0 4 M4 4 L8 8 M8 4 L4 8" stroke="rgba(0,0,0,0.1)" strokeWidth="0.5" />
+            </pattern>
+          )}
+          {cfg?.frontSideDesign === 'halftone' && (
+            <pattern id={`texture-halftone-${idSuffix}`} width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <circle cx="4" cy="4" r="1.5" fill="rgba(255,255,255,0.08)" />
+              <circle cx="12" cy="12" r="3" fill="rgba(255,255,255,0.08)" />
+            </pattern>
+          )}
+          {cfg?.frontSideDesign === 'topo' && (
+            <pattern id={`texture-topo-${idSuffix}`} width="100" height="100" patternUnits="userSpaceOnUse">
+              <path d="M0 50 Q25 25 50 50 T100 50 M0 70 Q25 45 50 70 T100 70 M0 30 Q25 5 50 30 T100 30" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+              <path d="M30 0 Q55 25 30 50 T30 100" fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+            </pattern>
+          )}
 
           {/* Inner Clip Path */}
           <clipPath id={`card-clip-${idSuffix}`}>

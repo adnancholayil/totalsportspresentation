@@ -147,7 +147,7 @@ const SHOWCASE_CARDS = [
     theme: 'PINK',
     customThemeOverride: SHOWCASE_BASE_THEME,
     stats: { pac: 87, sho: 91, pas: 80, dri: 94, def: 48, phy: 91, div: 87, han: 91, kic: 80, ref: 94, spd: 48, pos: 91 },
-    photoUrl: '/assets/players/Thibaut-Courtois-Real-Madrid-Goalkeeper-8226.png',
+    photoUrl: '/assets/players/showcase_courtois.webp',
     photoScale: 1.24,
     photoOffsetX: 0,
     photoOffsetY: -2,
@@ -165,8 +165,8 @@ const HOW_IT_WORKS_STEPS = [
     summary:
       'Click "Test Software" or "Get Demo" to open the interactive Demo Console right away—already loaded with 2 clubs, 2 managers, and showcase players with no login or setup required.',
     tag: 'Instant Demo',
-    thumb1: '/assets/tactical_pitch_3d.jpg',
-    thumb2: '/assets/stedium/stedium2.png'
+    thumb1: '/assets/tactical_pitch_3d.webp',
+    thumb2: '/assets/stedium/stedium2.webp'
   },
   {
     num: '02',
@@ -183,8 +183,8 @@ const HOW_IT_WORKS_STEPS = [
     summary:
       'Click "Projector View" inside Live Auction to open the dedicated clutter-free broadcast screen on your external projector or second monitor. Press F for fullscreen.',
     tag: 'Dual-Screen',
-    thumb1: '/assets/stedium/stedium2.png',
-    thumb2: '/assets/tactical_pitch_3d.jpg'
+    thumb1: '/assets/stedium/stedium2.webp',
+    thumb2: '/assets/tactical_pitch_3d.webp'
   },
   {
     num: '04',
@@ -307,7 +307,7 @@ export const LandingPageClient = () => {
         <section className="relative min-h-[84vh] lg:min-h-[88vh] w-full overflow-hidden flex flex-col justify-between bg-[#EEF3EF]">
           {/* Crisp Light-Theme Cartoon Live Auction Stage & Crowd Background */}
           <img
-            src="/assets/hero_auction_light.jpg"
+            src="/assets/hero_auction_light.webp"
             alt="Bright Stadium Live Football Auction Stage with Cartoon Bidding Crowd"
             fetchPriority="high"
             decoding="async"
@@ -463,7 +463,7 @@ export const LandingPageClient = () => {
             Built for tournament hosts{' '}
             <span className="inline-flex align-middle mx-1.5 w-14 sm:w-20 h-8 sm:h-10 rounded-full overflow-hidden border border-black/10 shadow-sm">
               <img
-                src="/assets/tactical_pitch_3d.jpg"
+                src="/assets/tactical_pitch_3d.webp"
                 alt="Football Pitch"
                 className="w-full h-full object-cover"
               />
@@ -473,7 +473,7 @@ export const LandingPageClient = () => {
               and a real-time{' '}
               <span className="inline-flex align-middle mx-1 w-12 sm:w-16 h-8 sm:h-10 rounded-full overflow-hidden border border-black/10 shadow-sm">
                 <img
-                  src="/assets/stedium/stedium2.png"
+                  src="/assets/stedium/stedium2.webp"
                   alt="Stadium Screen"
                   className="w-full h-full object-cover"
                 />
@@ -622,7 +622,7 @@ export const LandingPageClient = () => {
             {/* Large Feature Card with Stadium Photo & Blurred Glass Overlay */}
             <div className="md:col-span-6 relative rounded-3xl overflow-hidden min-h-[340px] sm:min-h-[380px] group border border-black/10 shadow-sm">
               <img
-                src="/assets/stedium/stedium2.png"
+                src="/assets/stedium/stedium2.webp"
                 alt="Stadium Broadcast Stage"
                 className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
@@ -678,7 +678,7 @@ export const LandingPageClient = () => {
               {/* Tactical Pitch Card */}
               <div className="relative rounded-3xl overflow-hidden min-h-[185px] border border-black/10 shadow-sm">
                 <img
-                  src="/assets/tactical_pitch_3d.jpg"
+                  src="/assets/tactical_pitch_3d.webp"
                   alt="Tactical Pitch Squad"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
@@ -742,7 +742,7 @@ export const LandingPageClient = () => {
                 Using the software{' '}
                 <span className="inline-flex align-middle mx-1 w-12 h-8 rounded-full overflow-hidden border border-black/10">
                   <img
-                    src="/assets/tactical_pitch_3d.jpg"
+                    src="/assets/tactical_pitch_3d.webp"
                     alt="Ground"
                     className="w-full h-full object-cover"
                   />
@@ -872,7 +872,7 @@ export const LandingPageClient = () => {
             <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-4">
               <div className="w-full lg:max-w-sm h-36 rounded-2xl overflow-hidden border border-white/15 relative">
                 <img
-                  src="/assets/stedium/stedium2.png"
+                  src="/assets/stedium/stedium2.webp"
                   alt="Stage Projector Preview"
                   className="w-full h-full object-cover"
                 />
@@ -923,14 +923,14 @@ export const LandingPageClient = () => {
             <div className="md:col-span-5 flex items-center gap-3">
               <div className="w-28 h-20 rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
                 <img
-                  src="/assets/tactical_pitch_3d.jpg"
+                  src="/assets/tactical_pitch_3d.webp"
                   alt="Pitch"
                   className="w-full h-full object-cover"
                 />
               </div>
               <div className="w-28 h-20 rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
                 <img
-                  src="/assets/stedium/stedium2.png"
+                  src="/assets/stedium/stedium2.webp"
                   alt="Arena"
                   className="w-full h-full object-cover"
                 />
