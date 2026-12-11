@@ -1295,7 +1295,13 @@ export const Auction = () => {
                   key={team.id}
                   style={{
                     borderRadius: 7,
-                    border: isLeading
+                    borderTop: isLeading
+                      ? '1px solid #F59E0B'
+                      : '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRight: isLeading
+                      ? '1px solid #F59E0B'
+                      : '1px solid rgba(255, 255, 255, 0.08)',
+                    borderBottom: isLeading
                       ? '1px solid #F59E0B'
                       : '1px solid rgba(255, 255, 255, 0.08)',
                     borderLeft: isLeading

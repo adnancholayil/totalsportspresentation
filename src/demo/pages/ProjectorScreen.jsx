@@ -675,8 +675,10 @@ const ProjectorScreenInner = () => {
                               className="mt-2 w-full flex items-center justify-between px-2.5 py-1.5 rounded-[6px] shadow-[0_6px_18px_rgba(0,0,0,0.7)]"
                               style={{
                                 background: 'linear-gradient(180deg, rgba(16, 21, 35, 0.96) 0%, rgba(8, 11, 20, 0.98) 100%)',
-                                border: '1px solid rgba(250, 204, 21, 0.35)',
                                 borderTop: `2px solid ${teamColor}`,
+                                borderRight: '1px solid rgba(250, 204, 21, 0.35)',
+                                borderBottom: '1px solid rgba(250, 204, 21, 0.35)',
+                                borderLeft: '1px solid rgba(250, 204, 21, 0.35)',
                                 boxShadow: `0 4px 16px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 0 12px ${teamColor}25`
                               }}
                             >
