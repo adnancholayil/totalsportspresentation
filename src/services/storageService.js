@@ -13,7 +13,7 @@ const KEYS = {
   PROJECTOR_SETTINGS: 'spl_demo_projector_settings_v1',
   CARD_THEME:         'spl_demo_card_theme_v1',
   GK_CARD_THEME:      'spl_demo_gk_card_theme_v1',
-  SEEDED:             'spl_demo_seeded_v1',
+  SEEDED:             'spl_demo_seeded_v2',
   AUDIO_MUTED:        'spl_demo_audio_muted_v1'
 };
 
@@ -78,11 +78,11 @@ export const DEFAULT_CARD_THEME = {
   layoutNameX: 160,
   layoutNameY: 280,
   layoutNameFontSize: 40,
-  layoutImageX: 40,
-  layoutImageY: 50,
-  layoutImageW: 280,
-  layoutImageH: 280,
-  layoutImageFadeY: 55,
+  layoutImageX: 8,
+  layoutImageY: 10,
+  layoutImageW: 324,
+  layoutImageH: 324,
+  layoutImageFadeY: 60,
   layoutShadowY: 220,
   layoutShadowOpacity: 60,
   layoutRatingSize: 52,
@@ -110,25 +110,25 @@ export const DEFAULT_CARD_THEME = {
   backSideTextSize: 22,
   showBackSideText: true,
   enableEffects: true,
-  fxIntensity: 100,
-  fxPlayerGlow: true,
-  fxPlayerParallax: true,
+  fxIntensity: 90,
+  fxPlayerGlow: false,
+  fxPlayerParallax: false,
   fxPlayerHolo: false,
-  fxBgRays: true,
-  fxBgParticles: true,
-  fxBgPulse: true,
+  fxBgRays: false,
+  fxBgParticles: false,
+  fxBgPulse: false,
   fxSurfaceSheen: true,
-  fxSheenSpeed: 3.5,
-  fxSheenSize: 220,
+  fxSheenSpeed: 3.2,
+  fxSheenSize: 210,
   fxSheenOpacity: 85,
-  fxSheenLag: 1.5,
+  fxSheenLag: 1.8,
   fxHoloFoil: false,
-  fxGlintStars: true,
+  fxGlintStars: false,
   fxGlintSpeed: 2.6,
   fxGlintSize: 100,
   fxGlintOpacity: 90,
   fxGlintLag: 1.2,
-  fxBorderGleam: true,
+  fxBorderGleam: false,
   fxBorderPulse: false
 };
 
@@ -144,7 +144,7 @@ export const DEFAULT_GK_CARD_THEME = {
   textDark: '#064e3b',
   textLight: '#ffffff',
   accent: '#34d399',
-  frontSideDesign: 'modern',
+  frontSideDesign: 'geometric',
   cardShape: 'eafc24'
 };
 
@@ -359,25 +359,21 @@ export const storageService = {
   },
 
   getCardTheme() {
-    if (!hasWindow()) return DEFAULT_CARD_THEME;
-    const saved = JSON.parse(localStorage.getItem(KEYS.CARD_THEME) || 'null');
-    return saved ? { ...DEFAULT_CARD_THEME, ...saved } : DEFAULT_CARD_THEME;
+    return DEFAULT_CARD_THEME;
   },
 
   saveCardTheme() {
     // Read-only locked in Demo Mode
-    return this.getCardTheme();
+    return DEFAULT_CARD_THEME;
   },
 
   getGkCardTheme() {
-    if (!hasWindow()) return DEFAULT_GK_CARD_THEME;
-    const saved = JSON.parse(localStorage.getItem(KEYS.GK_CARD_THEME) || 'null');
-    return saved ? { ...DEFAULT_GK_CARD_THEME, ...saved } : DEFAULT_GK_CARD_THEME;
+    return DEFAULT_GK_CARD_THEME;
   },
 
   saveGkCardTheme() {
     // Read-only locked in Demo Mode
-    return this.getGkCardTheme();
+    return DEFAULT_GK_CARD_THEME;
   },
 
   getSettings() {

@@ -77,9 +77,9 @@ export const buildDemoPlayers = () => [
     status: 'UPCOMING',
     teamId: null,
     soldPrice: 0,
-    photoScale: 1.15,
-    photoOffsetX: 0,
-    photoOffsetY: 0,
+    photoScale: 1.24,
+    photoOffsetX: -2,
+    photoOffsetY: -2,
     stats: { pac: 91, sho: 96, pas: 84, dri: 90, def: 42, phy: 88 }
   },
   {
@@ -96,9 +96,9 @@ export const buildDemoPlayers = () => [
     status: 'UPCOMING',
     teamId: null,
     soldPrice: 0,
-    photoScale: 1.15,
-    photoOffsetX: 0,
-    photoOffsetY: 0,
+    photoScale: 1.24,
+    photoOffsetX: -2,
+    photoOffsetY: -2,
     stats: { pac: 89, sho: 84, pas: 92, dri: 93, def: 58, phy: 78 }
   },
   {
@@ -115,9 +115,9 @@ export const buildDemoPlayers = () => [
     status: 'UPCOMING',
     teamId: null,
     soldPrice: 0,
-    photoScale: 1.15,
-    photoOffsetX: 0,
-    photoOffsetY: 0,
+    photoScale: 1.24,
+    photoOffsetX: -2,
+    photoOffsetY: -2,
     stats: { pac: 89, sho: 95, pas: 86, dri: 88, def: 52, phy: 92 }
   },
   {
@@ -134,9 +134,9 @@ export const buildDemoPlayers = () => [
     status: 'UPCOMING',
     teamId: null,
     soldPrice: 0,
-    photoScale: 1.15,
-    photoOffsetX: 0,
-    photoOffsetY: 0,
+    photoScale: 1.24,
+    photoOffsetX: -2,
+    photoOffsetY: -2,
     stats: { pac: 83, sho: 88, pas: 93, dri: 91, def: 74, phy: 90 }
   },
   {
@@ -153,9 +153,9 @@ export const buildDemoPlayers = () => [
     status: 'UPCOMING',
     teamId: null,
     soldPrice: 0,
-    photoScale: 1.15,
-    photoOffsetX: 0,
-    photoOffsetY: 0,
+    photoScale: 1.24,
+    photoOffsetX: -2,
+    photoOffsetY: -2,
     stats: { div: 87, han: 91, kic: 80, ref: 94, spd: 48, pos: 91 }
   },
   {

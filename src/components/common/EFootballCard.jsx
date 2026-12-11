@@ -470,32 +470,35 @@ export const EFootballCard = ({
           <g transform={`translate(${cfg.layoutImageX ?? 0}, ${cfg.layoutImageY ?? -10})`}>
             {/* Per-Player Image Alignment & Scale + Visual Effects */}
             <g
-              className={`
-                ${effectsOn && cfg.fxPlayerParallax !== false ? 'spl-player-parallax' : ''}
-                ${effectsOn && cfg.fxPlayerGlow !== false ? 'spl-player-rim-glow' : ''}
-                ${effectsOn && cfg.fxPlayerHolo ? 'spl-player-holo' : ''}
-              `.trim()}
-              style={{ '--player-glow-color': cfg.border2 || '#f59e0b' }}
               transform={`translate(${(cfg.layoutImageW ?? 320) / 2}, ${(cfg.layoutImageH ?? 320) / 2}) scale(${photoScale}) translate(-${(cfg.layoutImageW ?? 320) / 2}, -${(cfg.layoutImageH ?? 320) / 2}) translate(${photoOffsetX}, ${photoOffsetY})`}
             >
-              {heroImage ? (
-                <g transform="scale(0.25)">
-                  <image
-                    href={heroImage}
-                    x="0"
-                    y="0"
-                    width={(cfg.layoutImageW ?? 320) * 4}
-                    height={(cfg.layoutImageH ?? 320) * 4}
-                    preserveAspectRatio="xMidYMin slice"
-                    style={{ imageRendering: 'high-quality' }}
-                  />
-                </g>
-              ) : (
-                <g opacity="0.3">
-                  <circle cx={(cfg.layoutImageW ?? 320) / 2} cy={(cfg.layoutImageH ?? 320) / 2} r={(cfg.layoutImageW ?? 320) * 0.2} fill={cfg.textDark} />
-                  <path d={`M${(cfg.layoutImageW ?? 320) * 0.2} ${(cfg.layoutImageH ?? 320) * 0.9} Q ${(cfg.layoutImageW ?? 320) / 2} ${(cfg.layoutImageH ?? 320) * 0.4} ${(cfg.layoutImageW ?? 320) * 0.8} ${(cfg.layoutImageH ?? 320) * 0.9} Z`} fill={cfg.textDark} />
-                </g>
-              )}
+              <g
+                className={`
+                  ${effectsOn && cfg.fxPlayerParallax !== false ? 'spl-player-parallax' : ''}
+                  ${effectsOn && cfg.fxPlayerGlow !== false ? 'spl-player-rim-glow' : ''}
+                  ${effectsOn && cfg.fxPlayerHolo ? 'spl-player-holo' : ''}
+                `.trim()}
+                style={{ '--player-glow-color': cfg.border2 || '#f59e0b', transformBox: 'fill-box' }}
+              >
+                {heroImage ? (
+                  <g transform="scale(0.25)">
+                    <image
+                      href={heroImage}
+                      x="0"
+                      y="0"
+                      width={(cfg.layoutImageW ?? 320) * 4}
+                      height={(cfg.layoutImageH ?? 320) * 4}
+                      preserveAspectRatio="xMidYMin slice"
+                      style={{ imageRendering: 'high-quality' }}
+                    />
+                  </g>
+                ) : (
+                  <g opacity="0.3">
+                    <circle cx={(cfg.layoutImageW ?? 320) / 2} cy={(cfg.layoutImageH ?? 320) / 2} r={(cfg.layoutImageW ?? 320) * 0.2} fill={cfg.textDark} />
+                    <path d={`M${(cfg.layoutImageW ?? 320) * 0.2} ${(cfg.layoutImageH ?? 320) * 0.9} Q ${(cfg.layoutImageW ?? 320) / 2} ${(cfg.layoutImageH ?? 320) * 0.4} ${(cfg.layoutImageW ?? 320) * 0.8} ${(cfg.layoutImageH ?? 320) * 0.9} Z`} fill={cfg.textDark} />
+                  </g>
+                )}
+              </g>
             </g>
           </g>
         </g>
