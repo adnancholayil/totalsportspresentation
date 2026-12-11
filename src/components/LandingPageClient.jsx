@@ -1,18 +1,23 @@
 'use client';
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   ArrowRight,
   ArrowUpRight,
+  Calendar,
   CheckCircle2,
   Keyboard,
   Laptop,
+  MapPin,
+  MessageCircle,
   Minus,
   Monitor,
   Plus,
   Radio,
   Sparkles,
   Tv,
+  User,
   X
 } from 'lucide-react';
 import { TotalSportsLogo } from './common/TotalSportsLogo';
@@ -156,10 +161,10 @@ const SHOWCASE_CARDS = [
 const HOW_IT_WORKS_STEPS = [
   {
     num: '01',
-    title: 'Launch & Sign In to Control Center',
+    title: 'Launch Instant Demo Control Center',
     summary:
-      'Click "Test Software" to enter the Admin Control Center and sign in with the pre-filled demo account (admin@example.com / admin123).',
-    tag: 'Instant Access',
+      'Click "Test Software" or "Get Demo" to open the interactive Demo Console right away—already loaded with 2 clubs, 2 managers, and showcase players with no login or setup required.',
+    tag: 'Instant Demo',
     thumb1: '/assets/tactical_pitch_3d.jpg',
     thumb2: '/assets/stedium/stedium2.png'
   },
@@ -198,7 +203,7 @@ const SPEC_ITEMS = [
   { label: 'Real-Time Stage Sync', value: 'BroadcastChannel dual-window sync (/admin/auction ↔ /projector)' },
   { label: 'Media & Card Formats', value: 'HD WebP, PNG, JPG, AVIF, SVG (1200px) + CSV Bulk Import' },
   { label: 'Operator Shortcuts', value: 'Space (Stage) • 1–9 (Club Bid) • S (Sold) • U (Unsold) • Z (Undo) • F (Fullscreen)' },
-  { label: 'Demo Accounts', value: 'Admin: admin@example.com / admin123  •  Conductor: host@example.com / host123' }
+  { label: 'Instant Sandbox Demo', value: '2 Pre-Seeded Clubs & Managers + Showcase Players • Zero Backend Needed' }
 ];
 
 const NAV_ITEMS = [
@@ -209,35 +214,33 @@ const NAV_ITEMS = [
   { id: 'specs', label: 'Specs' }
 ];
 
-const getMainAppUrl = () => {
-  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (configured) {
-    return configured.replace(/\/+$/, '');
-  }
-  if (
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-  ) {
-    return 'http://localhost:5173';
-  }
-  return 'https://spl-eight-sable.vercel.app';
-};
+const WHATSAPP_NUMBER = '917034887478';
 
 export const LandingPageClient = () => {
+  const router = useRouter();
   const [openStep, setOpenStep] = useState(0);
   const [hoveredCardId, setHoveredCardId] = useState(null);
   const [showDeviceModal, setShowDeviceModal] = useState(false);
-  const [pendingTarget, setPendingTarget] = useState('/admin');
+  const [showBookModal, setShowBookModal] = useState(false);
+  const [bookingForm, setBookingForm] = useState({ name: '', date: '', place: '' });
+  const [bookingError, setBookingError] = useState('');
+  const [pendingTarget, setPendingTarget] = useState('/demo');
   const [hasAcknowledgedTip, setHasAcknowledgedTip] = useState(false);
 
   const openTargetApp = (targetPath) => {
-    const baseUrl = getMainAppUrl();
-    const targetUrl = `${baseUrl}${targetPath}`;
-    if (targetPath === '/projector') {
-      window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    const mappedPath = targetPath === '/admin' || targetPath === '/login'
+      ? '/demo'
+      : targetPath === '/admin/card-customization'
+        ? '/demo/card-customization'
+        : targetPath === '/projector'
+          ? '/demo/projector'
+          : targetPath;
+
+    if (mappedPath === '/demo/projector') {
+      window.open('/demo/projector', '_blank', 'noopener,noreferrer');
       return;
     }
-    window.location.assign(targetUrl);
+    router.push(mappedPath);
   };
 
   const scrollToSection = (e, sectionId) => {
@@ -248,7 +251,7 @@ export const LandingPageClient = () => {
     }
   };
 
-  const handleLaunchClick = (targetPath = '/admin') => {
+  const handleLaunchClick = (targetPath = '/demo') => {
     if (!hasAcknowledgedTip) {
       setPendingTarget(targetPath);
       setShowDeviceModal(true);
@@ -261,6 +264,35 @@ export const LandingPageClient = () => {
     setHasAcknowledgedTip(true);
     setShowDeviceModal(false);
     openTargetApp(pendingTarget);
+  };
+
+  const handleOpenBookModal = () => {
+    setBookingError('');
+    setShowBookModal(true);
+  };
+
+  const handleBookingSubmit = (e) => {
+    e.preventDefault();
+    const name = bookingForm.name.trim();
+    const date = bookingForm.date.trim();
+    const place = bookingForm.place.trim();
+
+    if (!name || !date || !place) {
+      setBookingError('Please fill in your name, event date, and place.');
+      return;
+    }
+
+    const message = [
+      'Hello Total Sports! I would like to book / register for a Live Auction Event:',
+      '',
+      `• Name / Tournament: ${name}`,
+      `• Event Date: ${date}`,
+      `• Place / Venue: ${place}`
+    ].join('\n');
+
+    const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    setShowBookModal(false);
   };
 
   return (
@@ -321,17 +353,18 @@ export const LandingPageClient = () => {
             <div className="flex items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => handleLaunchClick('/login')}
-                className="hidden sm:inline-flex items-center px-4 py-2 rounded-full text-xs font-semibold text-[#0F172A] backdrop-blur-xl bg-white/80 hover:bg-white border border-white/90 shadow-sm transition-colors cursor-pointer"
+                onClick={handleOpenBookModal}
+                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold text-[#0F172A] backdrop-blur-xl bg-white/85 hover:bg-white border border-white/95 shadow-sm transition-colors cursor-pointer"
               >
-                Login
+                <Calendar className="w-3.5 h-3.5 text-[#1A56DB]" />
+                <span>Register / Book</span>
               </button>
               <button
                 type="button"
-                onClick={() => handleLaunchClick('/admin')}
+                onClick={() => handleLaunchClick('/demo')}
                 className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#0B1117] bg-[#D9F94D] hover:bg-[#e5ff6e] border border-black/10 transition-all cursor-pointer shadow-md active:scale-95"
               >
-                <span>Test Software</span>
+                <span>Get Demo</span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
@@ -909,14 +942,24 @@ export const LandingPageClient = () => {
                 A modern sports auction platform built for clubs, hosts, and live stadium
                 screens.
               </p>
-              <button
-                type="button"
-                onClick={() => handleLaunchClick('/admin')}
-                className="self-start inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#0F172A] hover:bg-blue-600 transition-colors cursor-pointer shrink-0"
-              >
-                <span>Launch App</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleOpenBookModal}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4 text-emerald-600" />
+                  <span>Book Event</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleLaunchClick('/demo')}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#0F172A] hover:bg-blue-600 transition-colors cursor-pointer"
+                >
+                  <span>Try Live Demo</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </div>
 
@@ -978,23 +1021,17 @@ export const LandingPageClient = () => {
             <div className="rounded-2xl border border-white/10 bg-black/35 p-4 mb-5 space-y-2 text-xs text-slate-300">
               <div className="flex items-center gap-2 text-[#D9F94D] font-semibold">
                 <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>Demo Credentials (Pre-filled on Login)</span>
+                <span>Interactive Demo Mode (No Setup Needed)</span>
               </div>
-              <div className="pl-6 space-y-1">
-                <div>
-                  Admin: <code className="text-white">admin@example.com</code> /{' '}
-                  <code className="text-white">admin123</code>
-                </div>
-                <div>
-                  Conductor: <code className="text-white">host@example.com</code> /{' '}
-                  <code className="text-white">host123</code>
-                </div>
+              <div className="pl-6 space-y-1 text-slate-300">
+                <div>Pre-loaded with 2 clubs, 2 managers, and showcase players.</div>
+                <div>View clubs/players, place live bids, and test the synced Projector screen.</div>
               </div>
               <div className="flex items-center gap-2 pt-1 text-blue-300">
                 <Keyboard className="w-4 h-4 shrink-0" />
                 <span>
                   Shortcuts: <code className="text-white">Space</code> Stage •{' '}
-                  <code className="text-white">1–9</code> Bid • <code className="text-white">S</code>{' '}
+                  <code className="text-white">1–2</code> Bid • <code className="text-white">S</code>{' '}
                   Sold • <code className="text-white">F</code> Fullscreen
                 </span>
               </div>
@@ -1013,10 +1050,106 @@ export const LandingPageClient = () => {
                 onClick={handleConfirmLaunch}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#0B1117] bg-[#D9F94D] hover:bg-[#e5ff6e] transition-all cursor-pointer"
               >
-                <span>Continue to App</span>
+                <span>Open Live Demo</span>
                 <ArrowUpRight className="w-4 h-4" />
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ══════════════════════════════════════════════════════════════════
+          REGISTER / BOOK TOURNAMENT MODAL → DIRECT TO WHATSAPP
+      ══════════════════════════════════════════════════════════════════ */}
+      {showBookModal && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#0D1322]/95 backdrop-blur-2xl text-white p-6 sm:p-7 shadow-2xl relative">
+            <button
+              type="button"
+              onClick={() => setShowBookModal(false)}
+              className="absolute top-4 right-4 p-1.5 rounded-full text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              aria-label="Close booking modal"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="w-12 h-12 rounded-2xl bg-[#D9F94D]/15 border border-[#D9F94D]/35 flex items-center justify-center mb-4">
+              <MessageCircle className="w-6 h-6 text-[#D9F94D]" />
+            </div>
+
+            <h3 className="text-lg sm:text-xl font-bold text-white mb-1.5">
+              Book or Register Your Event
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed mb-5">
+              Share 3 quick details below to send your booking request straight to WhatsApp.
+            </p>
+
+            <form onSubmit={handleBookingSubmit} className="space-y-4">
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-200 mb-1.5">
+                  <User className="w-3.5 h-3.5 text-[#D9F94D]" />
+                  <span>1. Your Name / Tournament Name</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={bookingForm.name}
+                  onChange={(e) => setBookingForm((prev) => ({ ...prev, name: e.target.value }))}
+                  placeholder="e.g. Adnan • Super Premier League"
+                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D9F94D]"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-200 mb-1.5">
+                  <Calendar className="w-3.5 h-3.5 text-[#D9F94D]" />
+                  <span>2. Event Date</span>
+                </label>
+                <input
+                  type="date"
+                  required
+                  value={bookingForm.date}
+                  onChange={(e) => setBookingForm((prev) => ({ ...prev, date: e.target.value }))}
+                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#D9F94D] [color-scheme:dark]"
+                />
+              </div>
+
+              <div>
+                <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-200 mb-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-[#D9F94D]" />
+                  <span>3. Place / Venue</span>
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={bookingForm.place}
+                  onChange={(e) => setBookingForm((prev) => ({ ...prev, place: e.target.value }))}
+                  placeholder="e.g. Kozhikode, Kerala"
+                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D9F94D]"
+                />
+              </div>
+
+              {bookingError && (
+                <div className="text-xs text-rose-400 font-medium">{bookingError}</div>
+              )}
+
+              <div className="flex flex-col-reverse sm:flex-row items-center justify-end gap-3 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowBookModal(false)}
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium text-slate-300 border border-white/15 hover:bg-white/10 transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#0B1117] bg-[#D9F94D] hover:bg-[#e5ff6e] transition-all cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Send on WhatsApp</span>
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
