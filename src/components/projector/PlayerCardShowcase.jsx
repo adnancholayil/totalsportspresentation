@@ -236,7 +236,7 @@ export const MysteryCardBack = ({
       style={{
         width: cardWidth,
         height: cardHeight,
-        filter: disableShadow ? 'none' : 'drop-shadow(0 0 50px rgba(0,0,0,0.5)) drop-shadow(0 20px 40px rgba(0,0,0,0.95))'
+        filter: disableShadow ? 'none' : 'drop-shadow(0 12px 20px rgba(0, 0, 0, 0.6))'
       }}
       className="relative select-none"
     >
@@ -715,16 +715,6 @@ const IntroStage = ({ player, tournament, settings }) => {
       className="relative z-10 w-full h-full flex items-center justify-center select-none"
       style={{ cursor: flipped ? 'default' : 'pointer' }}
     >
-      {/* Static non-rotating ambient glow behind 3D card */}
-      <div
-        className="absolute pointer-events-none rounded-full"
-        style={{
-          width: CARD_W * 1.35,
-          height: CARD_H * 1.15,
-          background: 'radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 75%)'
-        }}
-      />
-
       <motion.div
         key={`mystery-flipper-${displayPlayer?.id || player?.id}`}
         initial={{ scale: 0.9, opacity: 0, y: 16 }}
@@ -765,7 +755,7 @@ const IntroStage = ({ player, tournament, settings }) => {
               size="xl"
               centerVisual={true}
               tournament={tournament}
-              disableShadow={true}
+              disableShadow={flipped}
               disableBackdrop={true}
             />
           </div>
@@ -791,7 +781,7 @@ const IntroStage = ({ player, tournament, settings }) => {
                 theme={cardTheme}
                 highlight={false}
                 centerVisual={true}
-                disableShadow={true}
+                disableShadow={!revealed}
                 disableBackdrop={true}
               />
             </div>
@@ -871,15 +861,6 @@ const BiddingStage = ({
 
           {/* LEFT COLUMN: HERO EA FC PLAYER CARD (Smooth GPU Entrance) */}
           <div className="flex-shrink-0 relative z-20 flex items-center justify-center" style={{ perspective: 1400 }}>
-            {/* Dynamic celebratory team aura behind card (kept outside rotating element) */}
-            <motion.div
-              key={`hero-aura-${player?.id}`}
-              initial={{ scale: 0.7, opacity: 0 }}
-              animate={{ scale: 1, opacity: 0.32 }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] h-[560px] -z-10 rounded-full pointer-events-none"
-              style={{ background: `radial-gradient(circle, ${teamColor}66 0%, transparent 70%)` }}
-            />
             <AnimatePresence mode="wait">
               <motion.div
                 key={`hero-card-${player?.id}`}
@@ -912,7 +893,7 @@ const BiddingStage = ({
                   theme={cardTheme}
                   highlight={true}
                   centerVisual={true}
-                  disableShadow={true}
+                  disableShadow={false}
                   disableBackdrop={true}
                 />
               </motion.div>
