@@ -165,7 +165,9 @@ export const MysteryCardBack = ({
   selectedElement = null,
   onSelectElement = null,
   centerVisual = false,
-  tournament: propTournament = null
+  tournament: propTournament = null,
+  disableShadow = false,
+  disableBackdrop = false
 }) => {
   const tournCtx = useTournament();
   const tournament = propTournament || tournCtx?.tournament || storageService.getTournament();
@@ -234,12 +236,12 @@ export const MysteryCardBack = ({
       style={{
         width: cardWidth,
         height: cardHeight,
-        filter: 'drop-shadow(0 0 50px rgba(0,0,0,0.5)) drop-shadow(0 20px 40px rgba(0,0,0,0.95))'
+        filter: disableShadow ? 'none' : 'drop-shadow(0 0 50px rgba(0,0,0,0.5)) drop-shadow(0 20px 40px rgba(0,0,0,0.95))'
       }}
       className="relative select-none"
     >
       {/* ── CARD BACK EFFECTS ── */}
-      {effectsOn && (
+      {effectsOn && !disableBackdrop && (
         <>
           {cfg?.fxBgRays && (
             <div
@@ -563,7 +565,6 @@ export const MysteryCardBack = ({
                   href={tournament?.logoUrl || "/favicon.svg"}
                   x="122" y="162" width="76" height="76"
                   preserveAspectRatio="xMidYMid meet"
-                  style={{ filter: 'drop-shadow(0px 3px 8px rgba(0,0,0,0.9))' }}
                 />
               </g>
             )}
@@ -714,24 +715,35 @@ const IntroStage = ({ player, tournament, settings }) => {
       className="relative z-10 w-full h-full flex items-center justify-center select-none"
       style={{ cursor: flipped ? 'default' : 'pointer' }}
     >
+      {/* Static non-rotating ambient glow behind 3D card */}
+      <div
+        className="absolute pointer-events-none rounded-full"
+        style={{
+          width: CARD_W * 1.35,
+          height: CARD_H * 1.15,
+          background: 'radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 75%)'
+        }}
+      />
+
       <motion.div
         key={`mystery-flipper-${displayPlayer?.id || player?.id}`}
-        initial={{ scale: 0.88, opacity: 0, y: 20 }}
+        initial={{ scale: 0.9, opacity: 0, y: 16 }}
         animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.88, opacity: 0 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        style={{ perspective: 1200 }}
-        className="flex items-center justify-center"
+        exit={{ scale: 0.9, opacity: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        style={{ perspective: 1400 }}
+        className="flex items-center justify-center relative z-10"
       >
-        {/* Flipper — this is what rotates */}
+        {/* Flipper — GPU-promoted 3D card */}
         <motion.div
           animate={{ rotateY: flipped ? 180 : 0 }}
-          transition={{ duration: 1.05, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
           style={{
             width: CARD_W,
             height: CARD_H,
             position: 'relative',
             transformStyle: 'preserve-3d',
+            willChange: 'transform',
           }}
           className="flex items-center justify-center"
         >
@@ -742,12 +754,20 @@ const IntroStage = ({ player, tournament, settings }) => {
               inset: 0,
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
+              transform: 'translateZ(1px)',
+              willChange: 'transform',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <MysteryCardBack size="xl" centerVisual={true} tournament={tournament} />
+            <MysteryCardBack
+              size="xl"
+              centerVisual={true}
+              tournament={tournament}
+              disableShadow={true}
+              disableBackdrop={true}
+            />
           </div>
 
           {/* ── FRONT FACE (player card) — pre-rotated 180° so it starts hidden ── */}
@@ -757,7 +777,8 @@ const IntroStage = ({ player, tournament, settings }) => {
               inset: 0,
               backfaceVisibility: 'hidden',
               WebkitBackfaceVisibility: 'hidden',
-              transform: 'rotateY(180deg)',
+              transform: 'rotateY(180deg) translateZ(1px)',
+              willChange: 'transform',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -770,6 +791,8 @@ const IntroStage = ({ player, tournament, settings }) => {
                 theme={cardTheme}
                 highlight={false}
                 centerVisual={true}
+                disableShadow={true}
+                disableBackdrop={true}
               />
             </div>
           </div>
@@ -846,14 +869,23 @@ const BiddingStage = ({
         {/* MAIN STAGE: DUAL-COLUMN BROADCAST GRID */}
         <div className="flex items-center justify-center gap-16 lg:gap-24 w-full max-w-[1300px] my-auto">
 
-          {/* LEFT COLUMN: HERO EA FC PLAYER CARD (3D Card Flipping Transition) */}
-          <div className="flex-shrink-0 relative z-20 flex items-center justify-center">
+          {/* LEFT COLUMN: HERO EA FC PLAYER CARD (Smooth GPU Entrance) */}
+          <div className="flex-shrink-0 relative z-20 flex items-center justify-center" style={{ perspective: 1400 }}>
+            {/* Dynamic celebratory team aura behind card (kept outside rotating element) */}
+            <motion.div
+              key={`hero-aura-${player?.id}`}
+              initial={{ scale: 0.7, opacity: 0 }}
+              animate={{ scale: 1, opacity: 0.32 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[460px] h-[560px] -z-10 rounded-full pointer-events-none"
+              style={{ background: `radial-gradient(circle, ${teamColor}66 0%, transparent 70%)` }}
+            />
             <AnimatePresence mode="wait">
               <motion.div
                 key={`hero-card-${player?.id}`}
                 initial={{
-                  rotateY: -90,
-                  scale: 0.78,
+                  rotateY: -65,
+                  scale: 0.9,
                   opacity: 0,
                 }}
                 animate={{
@@ -862,32 +894,26 @@ const BiddingStage = ({
                   opacity: 1,
                 }}
                 exit={{
-                  rotateY: 90,
-                  scale: 0.78,
+                  rotateY: 65,
+                  scale: 0.9,
                   opacity: 0,
-                  transition: { duration: 0.35, ease: 'easeIn' },
+                  transition: { duration: 0.25, ease: 'easeIn' },
                 }}
                 transition={{
-                  duration: 0.8,
+                  duration: 0.55,
                   ease: [0.22, 1, 0.36, 1],
                 }}
                 className="relative flex items-center justify-center"
-                style={{ perspective: 1200, transformStyle: 'preserve-3d' }}
+                style={{ willChange: 'transform, opacity' }}
               >
-                {/* Dynamic celebratory team aura behind card with burst entrance */}
-                <motion.div
-                  initial={{ scale: 0.45, opacity: 0 }}
-                  animate={{ scale: [0.45, 1.25, 1], opacity: [0, 0.48, 0.28] }}
-                  transition={{ duration: 1.1, ease: "easeOut" }}
-                  className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[440px] h-[560px] blur-[110px] -z-10 rounded-full mix-blend-screen pointer-events-none"
-                  style={{ backgroundColor: teamColor }}
-                />
                 <EFootballCard
                   player={player}
                   size="xl"
                   theme={cardTheme}
                   highlight={true}
                   centerVisual={true}
+                  disableShadow={true}
+                  disableBackdrop={true}
                 />
               </motion.div>
             </AnimatePresence>
