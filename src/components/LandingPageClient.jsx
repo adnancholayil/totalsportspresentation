@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import {
   ArrowRight,
@@ -13,8 +15,8 @@ import {
   Tv,
   X
 } from 'lucide-react';
-import { TotalSportsLogo } from '../components/common/TotalSportsLogo';
-import { EFootballCard } from '../components/common/EFootballCard';
+import { TotalSportsLogo } from './common/TotalSportsLogo';
+import { EFootballCard } from './common/EFootballCard';
 import { DEFAULT_CARD_THEME } from '../services/storageService';
 
 const SHOWCASE_BASE_THEME = {
@@ -208,7 +210,7 @@ const NAV_ITEMS = [
 ];
 
 const getMainAppUrl = () => {
-  const configured = import.meta.env.VITE_APP_URL?.trim();
+  const configured = process.env.NEXT_PUBLIC_APP_URL?.trim();
   if (configured) {
     return configured.replace(/\/+$/, '');
   }
@@ -221,7 +223,7 @@ const getMainAppUrl = () => {
   return 'https://spl-eight-sable.vercel.app';
 };
 
-export const LandingPage = () => {
+export const LandingPageClient = () => {
   const [openStep, setOpenStep] = useState(0);
   const [hoveredCardId, setHoveredCardId] = useState(null);
   const [showDeviceModal, setShowDeviceModal] = useState(false);
@@ -264,19 +266,22 @@ export const LandingPage = () => {
   return (
     <div
       className="min-h-screen bg-[#F5F6F2] text-[#0F172A] overflow-x-hidden selection:bg-[#D9F94D] selection:text-[#0F172A]"
-      style={{ fontFamily: "'Poppins', system-ui, -apple-system, sans-serif" }}
+      style={{ fontFamily: "var(--font-poppins), 'Poppins', system-ui, -apple-system, sans-serif" }}
     >
-      {/* ══════════════════════════════════════════════════════════════════
-          1. HERO SECTION — BRIGHT LIGHT-THEME AUCTION STAGE & CROWD + BLUR UI
-      ══════════════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-[84vh] lg:min-h-[88vh] w-full overflow-hidden flex flex-col justify-between bg-[#EEF3EF]">
-        {/* Crisp Light-Theme Cartoon Live Auction Stage & Crowd Background */}
-        <img
-          src="/assets/hero_auction_light.jpg"
-          alt="Bright Stadium Live Football Auction Stage with Cartoon Bidding Crowd"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-          style={{ filter: 'brightness(1.02) contrast(1.03) saturate(1.05)' }}
-        />
+      <main>
+        {/* ══════════════════════════════════════════════════════════════════
+            1. HERO SECTION — BRIGHT LIGHT-THEME AUCTION STAGE & CROWD + BLUR UI
+        ══════════════════════════════════════════════════════════════════ */}
+        <section className="relative min-h-[84vh] lg:min-h-[88vh] w-full overflow-hidden flex flex-col justify-between bg-[#EEF3EF]">
+          {/* Crisp Light-Theme Cartoon Live Auction Stage & Crowd Background */}
+          <img
+            src="/assets/hero_auction_light.jpg"
+            alt="Bright Stadium Live Football Auction Stage with Cartoon Bidding Crowd"
+            fetchPriority="high"
+            decoding="async"
+            className="absolute inset-0 w-full h-full object-cover object-center"
+            style={{ filter: 'brightness(1.02) contrast(1.03) saturate(1.05)' }}
+          />
 
         {/* Light Frosted Bottom Seamless Fade (keeps stage & crowd vivid in upper/mid frame) */}
         <div
@@ -296,7 +301,10 @@ export const LandingPage = () => {
             </div>
 
             {/* Center Frosted Light Pill Nav */}
-            <nav className="hidden md:flex items-center gap-6 px-6 py-2.5 rounded-full backdrop-blur-xl bg-white/75 border border-white/90 text-xs font-medium text-slate-700 shadow-sm">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden md:flex items-center gap-6 px-6 py-2.5 rounded-full backdrop-blur-xl bg-white/75 border border-white/90 text-xs font-medium text-slate-700 shadow-sm"
+            >
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.id}
@@ -871,6 +879,7 @@ export const LandingPage = () => {
           </div>
         </div>
       </section>
+      </main>
 
       {/* ══════════════════════════════════════════════════════════════════
           7. EDITORIAL FOOTER + OVERSIZED WATERMARK (MOVA STYLE)

@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+'use client';
+
+import React, { useState, useEffect, useId, useRef } from 'react';
 import { formatCurrency } from '../../utils/currency';
 import { storageService } from '../../services/storageService';
 import { CardStudioTransformOverlay } from './CardStudioTransformOverlay';
@@ -45,7 +47,8 @@ export const EFootballCard = ({
   const isGK = position === 'GK';
   const effectiveTheme = theme;
 
-  const idSuffix = useMemo(() => `${playerId}-${isGK ? 'gk' : 'out'}-${effectiveTheme}-${Math.floor(Math.random()*1000)}`, [playerId, isGK, effectiveTheme]);
+  const reactId = useId().replace(/:/g, '');
+  const idSuffix = `${playerId}-${isGK ? 'gk' : 'out'}-${effectiveTheme}-${reactId}`;
 
   if (!player) return null;
 

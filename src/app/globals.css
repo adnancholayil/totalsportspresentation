@@ -1,6 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
-@import "./styles/cardAnimations.css";
+@import "../styles/cardAnimations.css";
 /* =============================================
    TOTAL SPORTS AUCTION PLATFORM — BROADCAST
    DESIGN SYSTEM  
@@ -38,9 +37,9 @@
     --border-strong: rgba(255, 255, 255, 0.18);
 
     /* ---- Fonts ---- */
-    --font-broadcast: 'Bebas Neue', 'Arial Narrow', 'Impact', sans-serif;
-    --font-display: 'Oswald', 'Arial Narrow', system-ui, sans-serif;
-    --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+    --font-broadcast: var(--font-bebas), 'Arial Narrow', 'Impact', sans-serif;
+    --font-display: var(--font-oswald), 'Arial Narrow', system-ui, sans-serif;
+    --font-body: var(--font-poppins), var(--font-inter), system-ui, -apple-system, sans-serif;
   }
 
   * {
@@ -54,8 +53,8 @@
   }
 
   body {
-    background-color: var(--spl-black);
-    color: var(--text-primary);
+    background-color: #F5F6F2;
+    color: #0F172A;
     font-family: var(--font-body);
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
