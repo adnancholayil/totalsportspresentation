@@ -47,7 +47,7 @@ const DEFAULT_PROJECTOR_SETTINGS = {
   homeMediaFullScreen: true,
   homeMediaFit: 'cover',
   showLogoOnHomeMedia: true,
-  logoBackgroundBadge: true,
+  logoBackgroundBadge: false,
   showSponsors: false,
   showSponsorsOnAllScreens: false,
   sponsors: [],

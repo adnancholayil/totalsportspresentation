@@ -41,7 +41,7 @@ export const SPLLogo = ({ size = 40, className = '', style = {}, showGlow = fals
             width: '100%',
             height: '100%',
             objectFit: 'contain',
-            borderRadius: style?.borderRadius || '4px'
+            borderRadius: style?.borderRadius || '0px'
           }}
         />
       </div>

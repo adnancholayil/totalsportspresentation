@@ -28,10 +28,9 @@ const formatTime = (isoString) => {
   }
 };
 
-// ── 1. IDLE STAGE (CLEAN, MINIMAL & FLAT DESIGN) ─────────────────────────
+// ── 1. IDLE STAGE (MODERN FLOATING BROADCAST DESIGN) ─────────────────────────
 const IdleStage = ({ tournament, settings = {} }) => {
   const showLogo = settings?.showLogoOnHomeMedia !== false;
-  const showBadge = settings?.logoBackgroundBadge !== false;
   const sponsors = Array.isArray(settings?.sponsors) ? settings.sponsors : [];
   const showSponsors = settings?.showSponsors && sponsors.length > 0;
   const tournamentName = tournament?.name || 'TOTAL SPORTS 2026';
@@ -63,72 +62,92 @@ const IdleStage = ({ tournament, settings = {} }) => {
 
   return (
     <div className="relative z-10 w-full h-full flex flex-col items-center justify-center p-8 select-none">
+      {/* Subtle full-frame edge-less contrast scrim so floating logo and white title read cleanly */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(4, 7, 15, 0.50) 0%, rgba(4, 7, 15, 0.16) 58%, rgba(4, 7, 15, 0) 100%)'
+        }}
+      />
+
       <motion.div
-        initial={{ opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="flex flex-col items-center text-center max-w-5xl px-4"
+        initial={{ opacity: 0, y: 12, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="relative z-10 flex flex-col items-center text-center max-w-5xl px-4"
       >
-        {/* League Logo with High-Contrast Broadcast Background Badge */}
+        {/* Bare Floating Logo (No Background Circle or Box) */}
         {showLogo && (
           <div className="mb-6 md:mb-8 flex items-center justify-center">
-            {showBadge ? (
-              <div
-                className="flex items-center justify-center rounded-full p-5 sm:p-6 md:p-7 relative transition-all duration-300"
-                style={{
-                  background: 'radial-gradient(circle at 50% 35%, rgba(15, 23, 42, 0.92) 0%, rgba(8, 12, 22, 0.97) 100%)',
-                  backdropFilter: 'blur(20px)',
-                  WebkitBackdropFilter: 'blur(20px)',
-                  border: '2px solid rgba(255, 255, 255, 0.22)',
-                  boxShadow: '0 24px 60px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.3), 0 0 40px rgba(0, 0, 0, 0.5)',
-                  width: 'clamp(180px, 16vw, 220px)',
-                  height: 'clamp(180px, 16vw, 220px)',
-                }}
-              >
-                <SPLLogo size={160} showGlow={false} customLogo={tournament?.logoUrl} />
-              </div>
-            ) : (
-              <SPLLogo size={170} showGlow={false} customLogo={tournament?.logoUrl} />
-            )}
+            <SPLLogo
+              size={180}
+              showGlow={false}
+              customLogo={tournament?.logoUrl}
+              style={{
+                filter: 'drop-shadow(0 14px 28px rgba(0, 0, 0, 0.72)) drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45))'
+              }}
+            />
           </div>
         )}
 
-        {/* Clean, Flat Tournament Title */}
+        {/* Modern Geometric Broadcast Title */}
         <h1
-          className="text-white text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black uppercase tracking-wider"
+          className="text-white font-extrabold uppercase tracking-tight"
           style={{
-            fontFamily: 'var(--font-broadcast)',
-            letterSpacing: '0.06em',
-            lineHeight: 1,
-            textShadow: '0 4px 24px rgba(0, 0, 0, 0.9), 0 2px 8px rgba(0, 0, 0, 0.8)'
+            fontFamily: "var(--font-poppins), 'Poppins', var(--font-display), system-ui, sans-serif",
+            fontSize: 'clamp(36px, 5vw, 72px)',
+            letterSpacing: '0.03em',
+            lineHeight: 1.06,
+            textShadow: '0 4px 14px rgba(0, 0, 0, 0.55), 0 12px 36px rgba(0, 0, 0, 0.78)'
           }}
         >
           {tournamentName}
         </h1>
 
-        {/* Sharp ATM-Style Sponsor Cards (Max 3, 3s Cycle, Zero Text, No Shadows, No Hover) */}
+        {/* Sleek Modern Accent Divider + Season Sub-label */}
+        <div
+          className="mt-4 mb-2 w-24 h-[3px] rounded-full"
+          style={{
+            background: 'linear-gradient(90deg, transparent 0%, #D9F94D 50%, transparent 100%)',
+            boxShadow: '0 0 14px rgba(217, 249, 77, 0.45)'
+          }}
+        />
+        <div
+          className="text-[11px] sm:text-xs font-semibold uppercase text-slate-200/90"
+          style={{
+            fontFamily: "var(--font-poppins), 'Poppins', system-ui, sans-serif",
+            letterSpacing: '0.28em',
+            textShadow: '0 2px 10px rgba(0, 0, 0, 0.8)'
+          }}
+        >
+          {tournament?.season || '2026 SEASON'} • LIVE PLAYER AUCTION
+        </div>
+
+        {/* Modern Floating Sponsor Cards (Max 3, 3s Cycle) */}
         {showSponsors && (
-          <div className="mt-8 md:mt-10 min-h-[120px] flex items-center justify-center">
+          <div className="mt-8 md:mt-9 min-h-[115px] flex items-center justify-center">
             <AnimatePresence mode="wait">
               <motion.div
                 key={`sponsors-cycle-${cycleIndex}`}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.35, ease: 'easeInOut' }}
                 className="flex items-center justify-center gap-4 md:gap-5 flex-wrap"
               >
                 {visibleSponsors.map((sp, idx) => (
                   <div
                     key={`${sp.id || idx}-${idx}`}
-                    className="relative overflow-hidden shrink-0"
+                    className="relative overflow-hidden shrink-0 rounded-xl"
                     style={{
-                      width: 'clamp(150px, 15vw, 210px)',
+                      width: 'clamp(150px, 14vw, 200px)',
                       aspectRatio: '85.6 / 53.98',
-                      borderRadius: 0,
-                      border: '1px solid rgba(255, 255, 255, 0.25)',
-                      background: '#0B0F19',
-                      boxShadow: 'none',
+                      border: '1px solid rgba(255, 255, 255, 0.18)',
+                      background: 'rgba(11, 15, 25, 0.55)',
+                      backdropFilter: 'blur(10px)',
+                      WebkitBackdropFilter: 'blur(10px)',
+                      boxShadow: '0 12px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12)'
                     }}
                   >
                     {sp.imageUrl && (
@@ -139,7 +158,6 @@ const IdleStage = ({ tournament, settings = {} }) => {
                           width: '100%',
                           height: '100%',
                           objectFit: 'cover',
-                          borderRadius: 0,
                           display: 'block'
                         }}
                       />
