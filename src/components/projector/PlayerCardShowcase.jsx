@@ -185,7 +185,8 @@ export const MysteryCardBack = ({
   centerVisual = false,
   tournament: propTournament = null,
   disableShadow = false,
-  disableBackdrop = false
+  disableBackdrop = false,
+  disableEffects = false
 }) => {
   const tournCtx = useTournament();
   const tournament = propTournament || tournCtx?.tournament || storageService.getTournament();
@@ -240,7 +241,7 @@ export const MysteryCardBack = ({
   const rayColor1 = cfg?.border2 || '#f59e0b';
   const rayColor2 = cfg?.border1 || '#fbbf24';
   const fxIntensity = (cfg?.fxIntensity ?? 100) / 100;
-  const effectsOn = cfg?.enableEffects !== false;
+  const effectsOn = !disableEffects && cfg?.enableEffects !== false;
 
   const sheenSpeed = cfg?.fxSheenSpeed !== undefined ? Number(cfg.fxSheenSpeed) : 3.5;
   const sheenLag = cfg?.fxSheenLag !== undefined ? Number(cfg.fxSheenLag) : 1.5;
@@ -249,12 +250,27 @@ export const MysteryCardBack = ({
   const totalSheenCycle = Math.max(0.8, Number((sheenSpeed + sheenLag).toFixed(2)));
   const sweepPercent = Math.min(99, Math.max(15, Math.round((sheenSpeed / totalSheenCycle) * 100)));
 
+  const backTitle = (tournament?.name || 'TOTAL SPORTS').toUpperCase();
+  const baseBackTextSize = cfg?.backSideTextSize ?? 22;
+  const fittedBackTracking = backTitle.length > 22 ? 1.0 : backTitle.length > 14 ? 2.2 : 4;
+  const spaceCount = (backTitle.match(/\s/g) || []).length;
+  const weightedChars = (backTitle.length - spaceCount) * 0.43 + spaceCount * 0.24;
+  const maxBackTitleWidth = 268;
+  const totalTracking = Math.max(0, backTitle.length - 1) * fittedBackTracking;
+  const fittedBackTextSize = Math.max(
+    14,
+    Math.min(
+      Math.max(baseBackTextSize, 22),
+      Math.floor((maxBackTitleWidth - totalTracking) / Math.max(1, weightedChars))
+    )
+  );
+
   return (
     <div
       style={{
         width: cardWidth,
         height: cardHeight,
-        filter: disableShadow ? 'none' : 'drop-shadow(0 12px 20px rgba(0, 0, 0, 0.6))'
+        filter: disableShadow ? 'none' : 'drop-shadow(0 10px 18px rgba(0, 0, 0, 0.32))',
       }}
       className="relative select-none"
     >
@@ -374,17 +390,16 @@ export const MysteryCardBack = ({
             }
           `}</style>
 
-          {/* Center emblem dark circle */}
-          <radialGradient id="mys-emblem-bg" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={cfg?.bgGrad4 || '#1A1F30'} />
-            <stop offset="100%" stopColor="#000000" />
-          </radialGradient>
+          {/* Logo circular clip path */}
+          <clipPath id="mys-logo-clip">
+            <circle cx="160" cy="200" r="57" />
+          </clipPath>
 
           {/* Radial center spotlight */}
           <radialGradient id="mys-spotlight" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="rgba(245,158,11,0.18)" />
-            <stop offset="60%" stopColor="rgba(245,158,11,0.06)" />
-            <stop offset="100%" stopColor="rgba(0,0,0,0)" />
+            <stop offset="0%" stopColor={cfg?.border2 || '#f59e0b'} stopOpacity="0.18" />
+            <stop offset="60%" stopColor={cfg?.border2 || '#f59e0b'} stopOpacity="0.06" />
+            <stop offset="100%" stopColor={cfg?.border2 || '#f59e0b'} stopOpacity="0" />
           </radialGradient>
 
           {/* Diagonal stripe texture (Geometric) */}
@@ -574,16 +589,16 @@ export const MysteryCardBack = ({
                 <circle cx="160" cy="200" r="80" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="1" strokeDasharray="6 6" />
                 <circle cx="160" cy="200" r="70" fill="none" stroke="rgba(255,255,255,0.35)" strokeWidth="1.5" />
 
-                {/* Dark emblem background circle */}
-                <circle cx="160" cy="200" r="58" fill="url(#mys-emblem-bg)" />
-                <circle cx="160" cy="200" r="58" fill="none" stroke="url(#mys-gold)" strokeWidth="2.5" />
-
-                {/* Total Sports / Tournament Logo */}
+                {/* Total Sports / Tournament Logo (transparent backdrop, fitted to ring) */}
                 <image
                   href={tournament?.logoUrl || "/favicon.svg"}
-                  x="122" y="162" width="76" height="76"
+                  x="102" y="142" width="116" height="116"
+                  clipPath="url(#mys-logo-clip)"
                   preserveAspectRatio="xMidYMid meet"
                 />
+
+                {/* Crisp accent ring around logo */}
+                <circle cx="160" cy="200" r="58" fill="none" stroke="url(#mys-gold)" strokeWidth="2.5" />
               </g>
             )}
 
@@ -604,27 +619,27 @@ export const MysteryCardBack = ({
                 <circle cx="160" cy="290" r="1.5" fill="rgba(255,255,255,0.9)" />
                 <circle cx="180" cy="290" r="1.5" fill="rgba(255,255,255,0.6)" />
 
-                {/* SUPER PREMIER LEAGUE / Custom tournament text */}
+                {/* SUPER PREMIER LEAGUE / Custom tournament text (auto-fitted to card width) */}
                 <text
                   x="160" y="315"
-                  fontFamily="'Bebas Neue', Impact, sans-serif"
-                  fontSize={cfg?.backSideTextSize ?? 22}
+                  fontFamily="var(--font-broadcast), 'Bebas Neue', Impact, sans-serif"
+                  fontSize={fittedBackTextSize}
                   fontWeight="700"
                   fill="url(#mys-gold)"
                   textAnchor="middle"
-                  style={{ letterSpacing: '4px' }}
-                >{tournament?.name || 'TOTAL SPORTS'}</text>
+                  style={{ letterSpacing: `${fittedBackTracking}px` }}
+                >{backTitle}</text>
 
                 {/* Season text */}
                 <text
-                  x="160" y={315 + 17}
+                  x="160" y={315 + 18}
                   fontFamily="Arial, sans-serif"
-                  fontSize={Math.max(10, (cfg?.backSideTextSize ?? 22) - 12)}
-                  fontWeight="400"
-                  fill="rgba(255,255,255,0.35)"
+                  fontSize={Math.max(11, baseBackTextSize - 11)}
+                  fontWeight="500"
+                  fill="rgba(255,255,255,0.58)"
                   textAnchor="middle"
                   style={{ letterSpacing: '3px' }}
-                >2026 SEASON</text>
+                >{(tournament?.season || '2026 SEASON').toUpperCase()}</text>
               </g>
             )}
 
@@ -742,6 +757,25 @@ const IntroStage = ({ player, tournament, settings }) => {
         style={{ perspective: 1400 }}
         className="flex items-center justify-center relative z-10"
       >
+        {/* Lightweight GPU-only shadow backdrop (animates opacity only — zero SVG re-blur during 3D flip) */}
+        <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            width: Math.round(CARD_W * 0.86),
+            height: Math.round(CARD_H * 0.86),
+            borderRadius: '36px',
+            background: 'radial-gradient(ellipse at center, rgba(0, 0, 0, 0.48) 0%, rgba(0, 0, 0, 0.24) 55%, rgba(0, 0, 0, 0) 80%)',
+            filter: 'blur(20px)',
+            transform: `translateY(14px) scale(${flipped && !revealed ? 0.88 : 1})`,
+            opacity: revealed ? 0.82 : flipped ? 0.2 : 0.55,
+            transition: 'opacity 750ms cubic-bezier(0.22, 1, 0.36, 1), transform 750ms cubic-bezier(0.22, 1, 0.36, 1)',
+            pointerEvents: 'none',
+            zIndex: 0,
+            willChange: 'opacity, transform',
+          }}
+        />
+
         {/* Flipper — GPU-promoted 3D card */}
         <motion.div
           animate={{ rotateY: flipped ? 180 : 0 }}
@@ -750,6 +784,7 @@ const IntroStage = ({ player, tournament, settings }) => {
             width: CARD_W,
             height: CARD_H,
             position: 'relative',
+            zIndex: 1,
             transformStyle: 'preserve-3d',
             willChange: 'transform',
           }}
@@ -773,8 +808,9 @@ const IntroStage = ({ player, tournament, settings }) => {
               size="xl"
               centerVisual={true}
               tournament={tournament}
-              disableShadow={flipped}
+              disableShadow={true}
               disableBackdrop={true}
+              disableEffects={flipped}
             />
           </div>
 
@@ -799,8 +835,9 @@ const IntroStage = ({ player, tournament, settings }) => {
                 theme={cardTheme}
                 highlight={false}
                 centerVisual={true}
-                disableShadow={!revealed}
+                disableShadow={true}
                 disableBackdrop={true}
+                disableEffects={!revealed}
               />
             </div>
           </div>

@@ -1,7 +1,8 @@
 /**
- * Client-Side Image Compression Utility
- * Downscales and optimizes uploaded images to crisp high-DPI WebP format
- * (preserving alpha transparency for player cutouts) while staying within LocalStorage limits.
+ * Client-Side Image Quality & Compression Utility
+ * - Automatically enhances & sharpens low-resolution / small-dimension images
+ * - Preserves HD detail (up to 1600px, quality 0.94 WebP with alpha transparency)
+ * - Keeps SVG vector images untouched
  */
 
 const estimateDataUrlBytes = (dataUrl) => {
@@ -9,58 +10,118 @@ const estimateDataUrlBytes = (dataUrl) => {
   return dataUrl.length;
 };
 
-export const compressImageDataUrl = (dataUrl, maxSize = 1200, quality = 0.92, maxDataUrlLength = 240000) => {
+function applyAlphaSafeSharpen(ctx, width, height, strength = 0.26) {
+  if (width < 4 || height < 4) return;
+  try {
+    const imgData = ctx.getImageData(0, 0, width, height);
+    const src = imgData.data;
+    const out = new Uint8ClampedArray(src);
+    const stride = width * 4;
+
+    for (let y = 1; y < height - 1; y++) {
+      const rowOffset = y * stride;
+      for (let x = 1; x < width - 1; x++) {
+        const i = rowOffset + x * 4;
+        if (src[i + 3] < 24) continue;
+
+        if (
+          src[i - 4 + 3] < 20 ||
+          src[i + 4 + 3] < 20 ||
+          src[i - stride + 3] < 20 ||
+          src[i + stride + 3] < 20
+        ) {
+          continue;
+        }
+
+        for (let c = 0; c < 3; c++) {
+          const center = src[i + c];
+          const laplacian =
+            4 * center -
+            src[i - 4 + c] -
+            src[i + 4 + c] -
+            src[i - stride + c] -
+            src[i + stride + c];
+          out[i + c] = center + strength * laplacian;
+        }
+      }
+    }
+
+    imgData.data.set(out);
+    ctx.putImageData(imgData, 0, 0);
+  } catch {
+    // Keep smooth canvas result if pixel read is disallowed
+  }
+}
+
+export const compressImageDataUrl = (
+  dataUrl,
+  maxSize = 1600,
+  quality = 0.94,
+  maxDataUrlLength = 650000
+) => {
   return new Promise((resolve) => {
     if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image')) {
       return resolve(dataUrl);
     }
 
-    // Preserve vector SVG images untouched
     if (dataUrl.startsWith('data:image/svg+xml')) {
-      return resolve(dataUrl);
-    }
-
-    // Skip re-compressing if already a compact web-optimized WebP/PNG/JPEG
-    if (dataUrl.length <= maxDataUrlLength && (dataUrl.startsWith('data:image/webp') || dataUrl.startsWith('data:image/png'))) {
-      return resolve(dataUrl);
-    }
-
-    if (dataUrl.length < 80000) {
       return resolve(dataUrl);
     }
 
     const img = new Image();
     img.onload = () => {
       try {
-        let width = img.naturalWidth || img.width;
-        let height = img.naturalHeight || img.height;
+        const natW = img.naturalWidth || img.width;
+        const natH = img.naturalHeight || img.height;
+        const major = Math.max(natW, natH);
 
-        if (width > height) {
+        if (
+          major >= 800 &&
+          major <= maxSize &&
+          estimateDataUrlBytes(dataUrl) <= maxDataUrlLength &&
+          (dataUrl.startsWith('data:image/webp') || dataUrl.startsWith('data:image/png'))
+        ) {
+          return resolve(dataUrl);
+        }
+
+        let width = natW;
+        let height = natH;
+        const needsUpscale = natW < 800 || natH < 800;
+
+        if (needsUpscale && major > 0) {
+          const targetMajor = Math.min(Math.round(major * 2.5), Math.max(1000, major * 2), maxSize);
+          const scaleFactor = Math.max(1, targetMajor / major);
+          width = Math.round(natW * scaleFactor);
+          height = Math.round(natH * scaleFactor);
+        } else if (width > height) {
           if (width > maxSize) {
             height = Math.round((height * maxSize) / width);
             width = maxSize;
           }
-        } else {
-          if (height > maxSize) {
-            width = Math.round((width * maxSize) / height);
-            height = maxSize;
-          }
+        } else if (height > maxSize) {
+          width = Math.round((width * maxSize) / height);
+          height = maxSize;
         }
 
-        // Progressive 2-step downscale when shrinking > 2x to avoid aliasing/jagged edges
         let srcCanvas = img;
-        let curW = img.naturalWidth || img.width;
-        let curH = img.naturalHeight || img.height;
-
-        if (curW > width * 2 || curH > height * 2) {
+        if (natW > width * 2 || natH > height * 2) {
           const stepCanvas = document.createElement('canvas');
-          stepCanvas.width = Math.max(width, Math.round(curW / 2));
-          stepCanvas.height = Math.max(height, Math.round(curH / 2));
+          stepCanvas.width = Math.max(width, Math.round(natW / 2));
+          stepCanvas.height = Math.max(height, Math.round(natH / 2));
           const stepCtx = stepCanvas.getContext('2d');
           stepCtx.imageSmoothingEnabled = true;
           stepCtx.imageSmoothingQuality = 'high';
           stepCtx.drawImage(img, 0, 0, stepCanvas.width, stepCanvas.height);
           srcCanvas = stepCanvas;
+        } else if (needsUpscale && width > natW * 1.6) {
+          const midCanvas = document.createElement('canvas');
+          midCanvas.width = Math.round((natW + width) / 2);
+          midCanvas.height = Math.round((natH + height) / 2);
+          const midCtx = midCanvas.getContext('2d');
+          midCtx.imageSmoothingEnabled = true;
+          midCtx.imageSmoothingQuality = 'high';
+          midCtx.drawImage(img, 0, 0, midCanvas.width, midCanvas.height);
+          srcCanvas = midCanvas;
         }
 
         const canvas = document.createElement('canvas');
@@ -71,16 +132,18 @@ export const compressImageDataUrl = (dataUrl, maxSize = 1200, quality = 0.92, ma
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(srcCanvas, 0, 0, width, height);
 
-        // WebP preserves alpha transparency for cutouts while keeping sharp edges
+        if (needsUpscale) {
+          applyAlphaSafeSharpen(ctx, width, height, 0.28);
+        }
+
         let currentQuality = quality;
         let compressed = canvas.toDataURL('image/webp', currentQuality);
         if (!compressed.startsWith('data:image/webp')) {
           compressed = canvas.toDataURL('image/png');
         }
 
-        // Gently step down quality only if still above the storage safety budget
-        while (estimateDataUrlBytes(compressed) > maxDataUrlLength && currentQuality > 0.78) {
-          currentQuality = Number((currentQuality - 0.05).toFixed(2));
+        while (estimateDataUrlBytes(compressed) > maxDataUrlLength && currentQuality > 0.88) {
+          currentQuality = Number((currentQuality - 0.03).toFixed(2));
           const attempt = canvas.toDataURL('image/webp', currentQuality);
           if (!attempt.startsWith('data:image/webp')) break;
           compressed = attempt;
@@ -88,7 +151,7 @@ export const compressImageDataUrl = (dataUrl, maxSize = 1200, quality = 0.92, ma
 
         resolve(compressed);
       } catch (err) {
-        console.warn('Image compression failed, returning original:', err);
+        console.warn('Image optimization failed, returning original:', err);
         resolve(dataUrl);
       }
     };
@@ -98,7 +161,7 @@ export const compressImageDataUrl = (dataUrl, maxSize = 1200, quality = 0.92, ma
   });
 };
 
-export const compressImageFile = (file, maxSize = 1200, quality = 0.92) => {
+export const compressImageFile = (file, maxSize = 1600, quality = 0.94) => {
   return new Promise((resolve, reject) => {
     if (!file || !file.type.startsWith('image/')) {
       return reject(new Error('Invalid image file'));

@@ -76,8 +76,8 @@ export const PlayerImageUploader = ({
       return;
     }
 
-    // Optimize to high-DPI WebP (max 1200px, quality 0.92) preserving transparency without LocalStorage bloat
-    compressImageFile(file, 1200, 0.92)
+    // Optimize to high-DPI WebP (max 1600px, quality 0.94) & upscale low-res cutouts cleanly
+    compressImageFile(file, 1600, 0.94)
       .then((compressedDataUrl) => {
         notifyPhotoChange(compressedDataUrl);
       })
