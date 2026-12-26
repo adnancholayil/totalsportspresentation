@@ -10,6 +10,7 @@ import {
   Keyboard,
   Laptop,
   MapPin,
+  Menu,
   MessageCircle,
   Minus,
   Monitor,
@@ -220,6 +221,7 @@ export const LandingPageClient = () => {
   const router = useRouter();
   const [openStep, setOpenStep] = useState(0);
   const [hoveredCardId, setHoveredCardId] = useState(null);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [showDeviceModal, setShowDeviceModal] = useState(false);
   const [showBookModal, setShowBookModal] = useState(false);
   const [bookingForm, setBookingForm] = useState({ name: '', date: '', place: '' });
@@ -245,6 +247,7 @@ export const LandingPageClient = () => {
 
   const scrollToSection = (e, sectionId) => {
     e.preventDefault();
+    setMobileNavOpen(false);
     const el = document.getElementById(sectionId);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -304,14 +307,14 @@ export const LandingPageClient = () => {
         {/* ══════════════════════════════════════════════════════════════════
             1. HERO SECTION — BRIGHT LIGHT-THEME AUCTION STAGE & CROWD + BLUR UI
         ══════════════════════════════════════════════════════════════════ */}
-        <section className="relative min-h-[84vh] lg:min-h-[88vh] w-full overflow-hidden flex flex-col justify-between bg-[#EEF3EF]">
+        <section className="relative min-h-[78svh] sm:min-h-[84vh] lg:min-h-[88vh] w-full overflow-hidden flex flex-col justify-between bg-[#EEF3EF]">
           {/* Crisp Light-Theme Cartoon Live Auction Stage & Crowd Background */}
           <img
             src="/assets/hero_auction_light.webp"
             alt="Bright Stadium Live Football Auction Stage with Cartoon Bidding Crowd"
             fetchPriority="high"
             decoding="async"
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            className="absolute inset-0 w-full h-full object-cover object-top sm:object-center"
             style={{ filter: 'brightness(1.02) contrast(1.03) saturate(1.05)' }}
           />
 
@@ -320,16 +323,21 @@ export const LandingPageClient = () => {
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'linear-gradient(180deg, rgba(245, 246, 242, 0.22) 0%, rgba(245, 246, 242, 0.0) 26%, rgba(245, 246, 242, 0.08) 54%, rgba(245, 246, 242, 0.90) 86%, #F5F6F2 100%)'
+              'linear-gradient(180deg, rgba(245, 246, 242, 0.24) 0%, rgba(245, 246, 242, 0.0) 24%, rgba(245, 246, 242, 0.14) 50%, rgba(245, 246, 242, 0.92) 84%, #F5F6F2 100%)'
           }}
         />
 
         {/* ── FLOATING LIGHT FROSTED PILL NAVBAR ── */}
-        <header className="relative z-30 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6">
-          <div className="flex items-center justify-between gap-3">
+        <header className="relative z-30 w-full max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-3.5 sm:pt-6">
+          <div className="flex items-center justify-between gap-2 sm:gap-3">
             {/* Brand */}
-            <div className="flex items-center backdrop-blur-xl bg-white/85 border border-white/95 rounded-full pl-2 pr-4 py-1.5 shadow-sm">
-              <TotalSportsLogo variant="combo" theme="light" size={34} />
+            <div className="flex items-center backdrop-blur-xl bg-white/88 border border-white/95 rounded-full pl-1.5 pr-3 sm:pl-2 sm:pr-4 py-1 sm:py-1.5 shadow-sm shrink-0">
+              <div className="sm:hidden flex items-center">
+                <TotalSportsLogo variant="combo" theme="light" size={28} showSubtitle={false} />
+              </div>
+              <div className="hidden sm:flex items-center">
+                <TotalSportsLogo variant="combo" theme="light" size={34} />
+              </div>
             </div>
 
             {/* Center Frosted Light Pill Nav */}
@@ -342,7 +350,7 @@ export const LandingPageClient = () => {
                   key={item.id}
                   href={`#${item.id}`}
                   onClick={(e) => scrollToSection(e, item.id)}
-                  className="hover:text-[#0F172A] transition-colors cursor-pointer"
+                  className="hover:text-[#0F172A] transition-colors cursor-pointer whitespace-nowrap"
                 >
                   {item.label}
                 </a>
@@ -350,68 +358,120 @@ export const LandingPageClient = () => {
             </nav>
 
             {/* Right Actions */}
-            <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={handleOpenBookModal}
-                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold text-[#0F172A] backdrop-blur-xl bg-white/85 hover:bg-white border border-white/95 shadow-sm transition-colors cursor-pointer"
+                className="hidden min-[400px]:inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-full text-xs font-semibold text-[#0F172A] backdrop-blur-xl bg-white/88 hover:bg-white border border-white/95 shadow-sm transition-colors cursor-pointer whitespace-nowrap"
               >
-                <Calendar className="w-3.5 h-3.5 text-[#1A56DB]" />
-                <span>Register / Book</span>
+                <Calendar className="w-3.5 h-3.5 text-[#1A56DB] shrink-0" />
+                <span className="sm:hidden">Book</span>
+                <span className="hidden sm:inline">Register / Book</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleLaunchClick('/demo')}
-                className="inline-flex items-center gap-1.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#0B1117] bg-[#D9F94D] hover:bg-[#e5ff6e] border border-black/10 transition-all cursor-pointer shadow-md active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#0B1117] bg-[#D9F94D] hover:bg-[#e5ff6e] border border-black/10 transition-all cursor-pointer shadow-md active:scale-95 whitespace-nowrap"
               >
                 <span>Get Demo</span>
-                <ArrowUpRight className="w-4 h-4" />
+                <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileNavOpen((prev) => !prev)}
+                className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full backdrop-blur-xl bg-white/90 border border-white text-[#0F172A] shadow-sm cursor-pointer shrink-0"
+                aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={mobileNavOpen}
+              >
+                {mobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
             </div>
           </div>
+
+          {/* Mobile Section & Action Dropdown Menu */}
+          {mobileNavOpen && (
+            <div className="md:hidden mt-2.5 rounded-2xl backdrop-blur-2xl bg-white/95 border border-white shadow-xl p-3.5 space-y-3">
+              <div className="flex flex-wrap gap-1.5">
+                {NAV_ITEMS.map((item) => (
+                  <a
+                    key={item.id}
+                    href={`#${item.id}`}
+                    onClick={(e) => scrollToSection(e, item.id)}
+                    className="px-3 py-2 rounded-full bg-slate-100 hover:bg-[#D9F94D] text-xs font-semibold text-[#0F172A] transition-colors cursor-pointer"
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/80">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    handleOpenBookModal();
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full text-xs font-semibold text-[#0F172A] bg-slate-100 border border-slate-200 cursor-pointer"
+                >
+                  <Calendar className="w-3.5 h-3.5 text-[#1A56DB]" />
+                  <span>Register / Book</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileNavOpen(false);
+                    handleLaunchClick('/projector');
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-full text-xs font-semibold text-white bg-[#0F172A] cursor-pointer"
+                >
+                  <Tv className="w-3.5 h-3.5 text-[#D9F94D]" />
+                  <span>Projector</span>
+                </button>
+              </div>
+            </div>
+          )}
         </header>
 
         {/* ── HERO FLOATING FROSTED BADGES + BOTTOM EDITORIAL COPY ── */}
-        <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10 pt-24 sm:pt-32 flex flex-col gap-5">
+        <div className="relative z-20 w-full max-w-7xl mx-auto px-3.5 sm:px-6 lg:px-8 pb-6 sm:pb-10 pt-16 sm:pt-28 flex flex-col gap-4 sm:gap-5">
           {/* Top Status Pills */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full backdrop-blur-xl bg-white/80 border border-white/90 shadow-md">
-              <div className="flex -space-x-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+            <div className="inline-flex items-center gap-2.5 sm:gap-3 px-3 sm:px-3.5 py-1.5 rounded-full backdrop-blur-xl bg-white/85 border border-white/95 shadow-md max-w-full">
+              <div className="flex -space-x-2 shrink-0">
                 <img
                   src="/assets/players/showcase_roony.webp"
                   alt="Player"
-                  className="w-7 h-7 rounded-full object-cover object-top bg-[#0C1220] border-2 border-white"
+                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover object-top bg-[#0C1220] border-2 border-white"
                 />
                 <img
                   src="/assets/players/showcase_sahal.webp"
                   alt="Player"
-                  className="w-7 h-7 rounded-full object-cover object-top bg-[#0C1220] border-2 border-white"
+                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover object-top bg-[#0C1220] border-2 border-white"
                 />
                 <img
                   src="/assets/players/showcase_cr7.webp"
                   alt="Player"
-                  className="w-7 h-7 rounded-full object-cover object-top bg-[#0C1220] border-2 border-white"
+                  className="w-6 h-6 sm:w-7 sm:h-7 rounded-full object-cover object-top bg-[#0C1220] border-2 border-white"
                 />
               </div>
-              <span className="text-xs font-semibold text-[#0F172A]">
+              <span className="text-[11px] sm:text-xs font-semibold text-[#0F172A] truncate">
                 Total Sports Auction &amp; Projector Suite
               </span>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full backdrop-blur-xl bg-white/80 border border-white/90 text-xs font-medium text-[#0F172A] shadow-md">
-              <Laptop className="w-3.5 h-3.5 text-emerald-600" />
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-full backdrop-blur-xl bg-white/85 border border-white/95 text-[11px] sm:text-xs font-medium text-[#0F172A] shadow-md">
+              <Laptop className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
               <span>Recommended on Laptop / Desktop</span>
             </div>
           </div>
 
           {/* Bottom Split: Light Frosted Editorial Headline Left + Frosted Glass CTA Card Right */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-end">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 lg:gap-8 items-end">
             <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9F94D] text-[#0F172A] text-[11px] font-semibold uppercase tracking-[0.18em] mb-3 shadow-sm">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9F94D] text-[#0F172A] text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] mb-2.5 sm:mb-3 shadow-sm">
                 <span>•</span>
                 <span>Total Sports Auction Platform</span>
               </div>
-              <h1 className="text-3xl sm:text-5xl lg:text-[52px] font-bold text-[#0F172A] leading-[1.08] tracking-tight mb-3">
+              <h1 className="text-[26px] min-[400px]:text-3xl sm:text-5xl lg:text-[52px] font-bold text-[#0F172A] leading-[1.1] tracking-tight mb-2.5 sm:mb-3">
                 Created to bring clubs, bidding, and live broadcast together.
               </h1>
               <p className="text-xs sm:text-sm md:text-base text-slate-700 font-medium max-w-2xl leading-relaxed">
@@ -421,15 +481,15 @@ export const LandingPageClient = () => {
             </div>
 
             <div className="lg:col-span-4 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end justify-end gap-3">
-              <div className="w-full lg:max-w-xs rounded-2xl backdrop-blur-xl bg-white/85 border border-white p-4 shadow-xl">
-                <div className="text-[11px] font-medium text-slate-600 mb-3 leading-relaxed">
+              <div className="w-full lg:max-w-xs rounded-2xl backdrop-blur-xl bg-white/88 border border-white p-3.5 sm:p-4 shadow-xl">
+                <div className="text-[11px] font-medium text-slate-600 mb-2.5 sm:mb-3 leading-relaxed">
                   Try the full interactive Admin Console &amp; Stage Projector demo right now.
                 </div>
                 <div className="flex flex-col sm:flex-row lg:flex-col gap-2">
                   <button
                     type="button"
                     onClick={() => handleLaunchClick('/admin')}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-[#0B1117] bg-[#D9F94D] hover:bg-[#e5ff6e] border border-black/10 transition-all cursor-pointer shadow-sm active:scale-95"
+                    className="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-semibold text-[#0B1117] bg-[#D9F94D] hover:bg-[#e5ff6e] border border-black/10 transition-all cursor-pointer shadow-sm active:scale-95"
                   >
                     <span>Experience Software</span>
                     <ArrowUpRight className="w-4 h-4" />
@@ -437,7 +497,7 @@ export const LandingPageClient = () => {
                   <button
                     type="button"
                     onClick={() => handleLaunchClick('/projector')}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-white bg-[#0F172A] hover:bg-slate-800 transition-all cursor-pointer"
+                    className="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold text-white bg-[#0F172A] hover:bg-slate-800 transition-all cursor-pointer"
                   >
                     <Tv className="w-3.5 h-3.5 text-[#D9F94D]" />
                     <span>Preview Projector Screen</span>
@@ -452,16 +512,16 @@ export const LandingPageClient = () => {
       {/* ══════════════════════════════════════════════════════════════════
           2. EDITORIAL STATEMENT SECTION WITH INLINE IMAGE PILLS (MOVA STYLE)
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="overview" className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8">
+      <section id="overview" className="py-10 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9F94D] text-[#0F172A] text-[11px] font-semibold uppercase tracking-wider mb-6">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9F94D] text-[#0F172A] text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-4 sm:mb-6">
             <span>•</span>
             <span>About Total Sports</span>
           </div>
 
-          <h2 className="text-2xl sm:text-4xl lg:text-[44px] font-semibold text-[#0F172A] leading-[1.24] tracking-tight">
+          <h2 className="text-[22px] min-[400px]:text-2xl sm:text-4xl lg:text-[44px] font-semibold text-[#0F172A] leading-[1.28] sm:leading-[1.24] tracking-tight">
             Built for tournament hosts{' '}
-            <span className="inline-flex align-middle mx-1.5 w-14 sm:w-20 h-8 sm:h-10 rounded-full overflow-hidden border border-black/10 shadow-sm">
+            <span className="inline-flex align-middle mx-1 sm:mx-1.5 w-12 sm:w-20 h-7 sm:h-10 rounded-full overflow-hidden border border-black/10 shadow-sm">
               <img
                 src="/assets/tactical_pitch_3d.webp"
                 alt="Football Pitch"
@@ -471,7 +531,7 @@ export const LandingPageClient = () => {
             who want fast live bidding, crisp player cards,{' '}
             <span className="text-slate-400 font-normal">
               and a real-time{' '}
-              <span className="inline-flex align-middle mx-1 w-12 sm:w-16 h-8 sm:h-10 rounded-full overflow-hidden border border-black/10 shadow-sm">
+              <span className="inline-flex align-middle mx-1 w-11 sm:w-16 h-7 sm:h-10 rounded-full overflow-hidden border border-black/10 shadow-sm">
                 <img
                   src="/assets/stedium/stedium2.webp"
                   alt="Stadium Screen"
@@ -482,7 +542,7 @@ export const LandingPageClient = () => {
             </span>
           </h2>
 
-          <div className="mt-10 pt-8 border-t border-slate-200/80 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-semibold uppercase tracking-widest text-slate-400">
+          <div className="mt-8 sm:mt-10 pt-6 sm:pt-8 border-t border-slate-200/80 flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-8 gap-y-2.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider sm:tracking-widest text-slate-400">
             <span>Live Auction Console</span>
             <span>•</span>
             <span>Dual-Screen Projector</span>
@@ -495,10 +555,10 @@ export const LandingPageClient = () => {
       </section>
 
       {/* ══════════════════════════════════════════════════════════════════
-          3. DARK NAVY BLURRED SHOWCASE + 5-CARD FAN (Live Shine + Hover + Compact Height)
+          3. DARK NAVY BLURRED SHOWCASE + 5-CARD FAN (Live Shine + Hover + Mobile-Fit Fan)
       ══════════════════════════════════════════════════════════════════ */}
       <section id="cards" className="px-3 sm:px-6 lg:px-8 pb-10 sm:pb-14">
-        <div className="relative max-w-7xl mx-auto rounded-[28px] sm:rounded-[36px] bg-[#0B0E14] text-white overflow-hidden pt-5 sm:pt-7 pb-0 px-4 sm:px-10 border border-white/10 shadow-2xl">
+        <div className="relative max-w-7xl mx-auto rounded-[24px] sm:rounded-[36px] bg-[#0B0E14] text-white overflow-hidden pt-6 sm:pt-8 pb-0 px-3 sm:px-10 border border-white/10 shadow-2xl">
           {/* Ambient Blurred Color Orbs */}
           <div className="absolute -top-20 left-1/4 w-72 h-72 rounded-full bg-blue-600/20 blur-[110px] pointer-events-none" />
           <div className="absolute top-1/3 right-10 w-72 h-72 rounded-full bg-amber-500/15 blur-[110px] pointer-events-none" />
@@ -515,16 +575,16 @@ export const LandingPageClient = () => {
           </div>
 
           {/* Centered Intro */}
-          <div className="relative z-20 max-w-2xl mx-auto text-center mb-3 sm:mb-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full backdrop-blur-md bg-white/10 border border-white/15 text-[11px] font-medium text-slate-200 mb-2">
-              <Sparkles className="w-3.5 h-3.5 text-[#D9F94D]" />
+          <div className="relative z-20 max-w-2xl mx-auto text-center mb-4 sm:mb-5 px-1">
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1 rounded-full backdrop-blur-md bg-white/10 border border-white/15 text-[10px] sm:text-[11px] font-medium text-slate-200 mb-2">
+              <Sparkles className="w-3.5 h-3.5 text-[#D9F94D] shrink-0" />
               <span>Interactive Card Studio — 5 Themes &amp; Custom Shapes</span>
             </div>
-            <h2 className="text-2xl sm:text-4xl lg:text-[36px] font-bold tracking-tight leading-tight mb-1.5">
+            <h2 className="text-xl min-[400px]:text-2xl sm:text-4xl lg:text-[36px] font-bold tracking-tight leading-tight mb-2">
               Showcase Every Player with{' '}
               <span className="font-normal text-slate-300">Broadcast-Grade Cards</span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-3">
+            <p className="text-xs sm:text-sm text-slate-400 leading-relaxed mb-3.5">
               Upload HD player cutouts (WebP, PNG, JPG, SVG), customize metallic gradients,
               textures, and Outfield vs Goalkeeper themes, and watch them animate live on the
               projector.
@@ -545,9 +605,9 @@ export const LandingPageClient = () => {
             </div>
           </div>
 
-          {/* 5-Card Fanned Arc Showcase — Hover Lift + Smooth Glass Shine + Compact Bottom Bleed */}
-          <div className="relative z-20 flex items-end justify-center pt-1 pb-0 -mb-7 sm:-mb-10 overflow-visible">
-            {SHOWCASE_CARDS.map((card, idx) => {
+          {/* 3-Card Mobile / 5-Card Desktop Fanned Arc Showcase (Responsive Box Sizing prevents Edge Clipping) */}
+          <div className="relative z-20 flex items-end justify-center pt-2 pb-0 -mb-5 min-[400px]:-mb-6 sm:-mb-8 lg:-mb-10 overflow-visible">
+            {SHOWCASE_CARDS.map((card) => {
               const isHovered = hoveredCardId === card.id;
               return (
                 <div
@@ -556,32 +616,28 @@ export const LandingPageClient = () => {
                   onMouseLeave={() => setHoveredCardId(null)}
                   className={`${
                     card.hideOnMobile ? 'hidden md:flex' : 'flex'
-                  } relative flex-col items-center shrink-0 transition-all duration-300 ease-out cursor-pointer`}
+                  } relative flex-col items-center justify-end shrink-0 transition-all duration-300 ease-out cursor-pointer -mx-2.5 min-[400px]:-mx-2 sm:-mx-2.5 first:ml-0 last:mr-0`}
                   style={{
                     transform: isHovered
-                      ? 'rotate(0deg) translateY(-18px) scale(1.07)'
+                      ? 'rotate(0deg) translateY(-16px) scale(1.06)'
                       : `rotate(${card.rotate}) translateY(${card.translateY})`,
                     zIndex: isHovered ? 50 : card.zIndex,
-                    marginLeft: idx === 0 ? 0 : '-10px',
-                    marginRight: idx === SHOWCASE_CARDS.length - 1 ? 0 : '-10px'
+                    filter: isHovered
+                      ? 'drop-shadow(0 18px 34px rgba(251, 191, 36, 0.32))'
+                      : 'none'
                   }}
                 >
-                  <div
-                    className="scale-[0.80] sm:scale-[0.92] lg:scale-[1.00] origin-bottom transition-all duration-300"
-                    style={{
-                      filter: isHovered
-                        ? 'drop-shadow(0 18px 34px rgba(251, 191, 36, 0.32))'
-                        : 'none'
-                    }}
-                  >
-                    <EFootballCard
-                      player={card}
-                      size={0.68}
-                      theme={card.theme}
-                      customThemeOverride={card.customThemeOverride}
-                      disableBackdrop={true}
-                      centerVisual={true}
-                    />
+                  <div className="relative w-[114px] h-[157px] min-[400px]:w-[136px] min-[400px]:h-[187px] sm:w-[172px] sm:h-[237px] md:w-[144px] md:h-[198px] lg:w-[184px] lg:h-[253px] xl:w-[218px] xl:h-[299px]">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 origin-top scale-[0.524] min-[400px]:scale-[0.625] sm:scale-[0.79] md:scale-[0.662] lg:scale-[0.845] xl:scale-100">
+                      <EFootballCard
+                        player={card}
+                        size={0.68}
+                        theme={card.theme}
+                        customThemeOverride={card.customThemeOverride}
+                        disableBackdrop={true}
+                        centerVisual={true}
+                      />
+                    </div>
                   </div>
                 </div>
               );
@@ -593,12 +649,12 @@ export const LandingPageClient = () => {
       {/* ══════════════════════════════════════════════════════════════════
           4. BENTO GRID: CORE MODULES & BLURRED OVERLAY CARDS (MOVA STYLE)
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="modules" className="pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8">
+      <section id="modules" className="pb-12 sm:pb-24 px-3.5 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           {/* Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6 sm:mb-10">
             <div>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9F94D] text-[#0F172A] text-[11px] font-semibold uppercase tracking-wider mb-3">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9F94D] text-[#0F172A] text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider mb-2.5 sm:mb-3">
                 <span>•</span>
                 <span>Platform Modules</span>
               </div>
@@ -610,7 +666,7 @@ export const LandingPageClient = () => {
             <button
               type="button"
               onClick={() => handleLaunchClick('/admin')}
-              className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2 rounded-full border border-slate-300 bg-white text-xs font-semibold text-[#0F172A] hover:bg-slate-100 transition-colors cursor-pointer"
+              className="self-start sm:self-auto inline-flex items-center gap-2 px-4 py-2.5 rounded-full border border-slate-300 bg-white text-xs font-semibold text-[#0F172A] hover:bg-slate-100 transition-colors cursor-pointer"
             >
               <span>Open Admin App</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -618,9 +674,9 @@ export const LandingPageClient = () => {
           </div>
 
           {/* Bento Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
             {/* Large Feature Card with Stadium Photo & Blurred Glass Overlay */}
-            <div className="md:col-span-6 relative rounded-3xl overflow-hidden min-h-[340px] sm:min-h-[380px] group border border-black/10 shadow-sm">
+            <div className="md:col-span-6 relative rounded-3xl overflow-hidden min-h-[290px] sm:min-h-[380px] group border border-black/10 shadow-sm">
               <img
                 src="/assets/stedium/stedium2.webp"
                 alt="Stadium Broadcast Stage"
@@ -633,7 +689,7 @@ export const LandingPageClient = () => {
                     'linear-gradient(180deg, rgba(7,10,15,0.25) 0%, rgba(7,10,15,0.85) 100%)'
                 }}
               />
-              <div className="relative z-10 h-full p-6 flex flex-col justify-between">
+              <div className="relative z-10 h-full p-4 sm:p-6 flex flex-col justify-between gap-8">
                 <div className="flex items-center justify-between">
                   <span className="px-3 py-1 rounded-full backdrop-blur-md bg-white/15 border border-white/25 text-[11px] font-semibold text-white uppercase tracking-wider">
                     Broadcast Engine
@@ -641,8 +697,8 @@ export const LandingPageClient = () => {
                   <Radio className="w-4 h-4 text-[#D9F94D] animate-pulse" />
                 </div>
 
-                <div className="rounded-2xl backdrop-blur-xl bg-black/45 border border-white/15 p-5">
-                  <h3 className="text-lg sm:text-xl font-semibold text-white mb-1.5">
+                <div className="rounded-2xl backdrop-blur-xl bg-black/45 border border-white/15 p-4 sm:p-5">
+                  <h3 className="text-base sm:text-xl font-semibold text-white mb-1.5">
                     Live Auction + Stage Projector Sync
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
@@ -654,9 +710,9 @@ export const LandingPageClient = () => {
             </div>
 
             {/* Right Column Split */}
-            <div className="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="md:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               {/* Dark Metric Card */}
-              <div className="rounded-3xl bg-[#0B0E14] text-white p-6 flex flex-col justify-between min-h-[185px] border border-white/10 shadow-sm">
+              <div className="rounded-3xl bg-[#0B0E14] text-white p-5 sm:p-6 flex flex-col justify-between min-h-[160px] sm:min-h-[185px] border border-white/10 shadow-sm">
                 <div>
                   <div className="text-4xl sm:text-5xl font-bold tracking-tight">
                     1200<span className="text-[#D9F94D]">px</span>
@@ -676,14 +732,14 @@ export const LandingPageClient = () => {
               </div>
 
               {/* Tactical Pitch Card */}
-              <div className="relative rounded-3xl overflow-hidden min-h-[185px] border border-black/10 shadow-sm">
+              <div className="relative rounded-3xl overflow-hidden min-h-[175px] sm:min-h-[185px] border border-black/10 shadow-sm">
                 <img
                   src="/assets/tactical_pitch_3d.webp"
                   alt="Tactical Pitch Squad"
                   className="absolute inset-0 w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/20" />
-                <div className="relative z-10 h-full p-5 flex flex-col justify-between">
+                <div className="relative z-10 h-full p-5 flex flex-col justify-between gap-8">
                   <span className="self-start px-3 py-1 rounded-full backdrop-blur-md bg-white/20 border border-white/25 text-[10px] font-semibold text-white uppercase tracking-wider">
                     Squad Formations
                   </span>
@@ -699,7 +755,7 @@ export const LandingPageClient = () => {
               </div>
 
               {/* Bottom Wide Glass Info Card + Circular CTA */}
-              <div className="sm:col-span-2 rounded-3xl bg-white border border-slate-200 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+              <div className="sm:col-span-2 rounded-3xl bg-white border border-slate-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-blue-600 mb-1">
                     Built-In Audio &amp; Custom Media
@@ -714,9 +770,10 @@ export const LandingPageClient = () => {
                 <button
                   type="button"
                   onClick={() => handleLaunchClick('/admin')}
-                  className="w-11 h-11 rounded-full bg-[#0F172A] text-white flex items-center justify-center shrink-0 hover:bg-blue-600 transition-colors cursor-pointer"
+                  className="w-full sm:w-11 h-11 rounded-full bg-[#0F172A] text-white flex items-center justify-center gap-2 shrink-0 hover:bg-blue-600 transition-colors cursor-pointer text-xs font-semibold"
                   aria-label="Open Live App"
                 >
+                  <span className="sm:hidden">Launch Live App</span>
                   <ArrowUpRight className="w-5 h-5" />
                 </button>
               </div>
@@ -728,11 +785,11 @@ export const LandingPageClient = () => {
       {/* ══════════════════════════════════════════════════════════════════
           5. HOW TO USE ACCORDION (MOVA 01-04 EXPANDABLE GUIDE)
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="how-it-works" className="pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8">
+      <section id="how-it-works" className="pb-12 sm:pb-24 px-3.5 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-end mb-6 sm:mb-8">
             <div className="lg:col-span-4">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9F94D] text-[#0F172A] text-[11px] font-semibold uppercase tracking-wider">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#D9F94D] text-[#0F172A] text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">
                 <span>•</span>
                 <span>How to Use</span>
               </div>
@@ -740,7 +797,7 @@ export const LandingPageClient = () => {
             <div className="lg:col-span-8">
               <h2 className="text-2xl sm:text-4xl font-semibold text-[#0F172A] tracking-tight leading-tight">
                 Using the software{' '}
-                <span className="inline-flex align-middle mx-1 w-12 h-8 rounded-full overflow-hidden border border-black/10">
+                <span className="inline-flex align-middle mx-1 w-11 sm:w-12 h-7 sm:h-8 rounded-full overflow-hidden border border-black/10">
                   <img
                     src="/assets/tactical_pitch_3d.webp"
                     alt="Ground"
@@ -760,13 +817,13 @@ export const LandingPageClient = () => {
                   <button
                     type="button"
                     onClick={() => setOpenStep(isOpen ? -1 : index)}
-                    className="w-full py-5 sm:py-6 flex items-center justify-between gap-4 text-left cursor-pointer group"
+                    className="w-full py-4 sm:py-6 flex items-center justify-between gap-3 sm:gap-4 text-left cursor-pointer group"
                   >
-                    <div className="flex items-center gap-4 sm:gap-8 min-w-0">
+                    <div className="flex items-center gap-3 sm:gap-8 min-w-0">
                       <span className="text-xs font-semibold text-slate-400 w-6 shrink-0">
                         {item.num}
                       </span>
-                      <span className="text-base sm:text-xl font-semibold text-[#0F172A] group-hover:text-blue-600 transition-colors">
+                      <span className="text-sm sm:text-xl font-semibold text-[#0F172A] group-hover:text-blue-600 transition-colors leading-snug">
                         {item.title}
                       </span>
                     </div>
@@ -776,16 +833,16 @@ export const LandingPageClient = () => {
                   </button>
 
                   {isOpen && (
-                    <div className="pb-6 pl-0 sm:pl-14 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+                    <div className="pb-5 sm:pb-6 pl-0 sm:pl-14 grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-center">
                       <div className="md:col-span-4 flex items-center gap-3">
-                        <div className="w-24 h-20 rounded-2xl overflow-hidden bg-[#0C1220] border border-slate-200 shrink-0">
+                        <div className="w-20 h-16 sm:w-24 sm:h-20 rounded-2xl overflow-hidden bg-[#0C1220] border border-slate-200 shrink-0">
                           <img
                             src={item.thumb1}
                             alt={item.title}
                             className="w-full h-full object-cover object-top"
                           />
                         </div>
-                        <div className="w-24 h-20 rounded-2xl overflow-hidden bg-[#0C1220] border border-slate-200 shrink-0">
+                        <div className="w-20 h-16 sm:w-24 sm:h-20 rounded-2xl overflow-hidden bg-[#0C1220] border border-slate-200 shrink-0">
                           <img
                             src={item.thumb2}
                             alt={item.tag}
@@ -807,10 +864,11 @@ export const LandingPageClient = () => {
                         <button
                           type="button"
                           onClick={() => handleLaunchClick('/admin')}
-                          className="w-11 h-11 rounded-full bg-[#0F172A] text-white flex items-center justify-center hover:bg-blue-600 transition-colors cursor-pointer"
+                          className="w-full md:w-11 h-10 md:h-11 rounded-full bg-[#0F172A] text-white flex items-center justify-center gap-2 hover:bg-blue-600 transition-colors cursor-pointer text-xs font-semibold"
                           title="Try this step in the app"
                         >
-                          <ArrowUpRight className="w-5 h-5" />
+                          <span className="md:hidden">Try This Step in Demo</span>
+                          <ArrowUpRight className="w-4 h-4 md:w-5 md:h-5" />
                         </button>
                       </div>
                     </div>
@@ -825,14 +883,14 @@ export const LandingPageClient = () => {
       {/* ══════════════════════════════════════════════════════════════════
           6. DARK TECHNICAL SPECS & DESKTOP RECOMMENDATION BLOCK (MOVA DARK SECTION)
       ══════════════════════════════════════════════════════════════════ */}
-      <section id="specs" className="px-3 sm:px-6 lg:px-8 pb-16 sm:pb-24">
-        <div className="relative max-w-7xl mx-auto rounded-[28px] sm:rounded-[36px] bg-[#0B0E14] text-white p-6 sm:p-10 lg:p-14 border border-white/10 overflow-hidden shadow-2xl">
+      <section id="specs" className="px-3 sm:px-6 lg:px-8 pb-12 sm:pb-24">
+        <div className="relative max-w-7xl mx-auto rounded-[24px] sm:rounded-[36px] bg-[#0B0E14] text-white p-5 sm:p-10 lg:p-14 border border-white/10 overflow-hidden shadow-2xl">
           <div className="absolute -bottom-24 right-0 w-96 h-96 rounded-full bg-blue-500/15 blur-[120px] pointer-events-none" />
 
           {/* Top Row */}
-          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-8 border-b border-white/10">
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start pb-6 sm:pb-8 border-b border-white/10">
             <div className="lg:col-span-7">
-              <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight leading-tight">
+              <h2 className="text-xl sm:text-4xl font-semibold tracking-tight leading-tight">
                 System Specifications — Ready for Live Events
               </h2>
             </div>
@@ -843,7 +901,7 @@ export const LandingPageClient = () => {
           </div>
 
           {/* Middle Highlight Row */}
-          <div className="relative z-10 py-8 border-b border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="relative z-10 py-6 sm:py-8 border-b border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-center">
             <div className="lg:col-span-7 space-y-4">
               <div className="flex flex-wrap gap-2">
                 {['React 19 + Vite', 'Node + MongoDB', 'BroadcastChannel', 'HD WebP Cards'].map(
@@ -858,7 +916,7 @@ export const LandingPageClient = () => {
                 )}
               </div>
 
-              <div className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/15 p-4 flex items-start gap-3">
+              <div className="rounded-2xl backdrop-blur-xl bg-white/5 border border-white/15 p-3.5 sm:p-4 flex items-start gap-3">
                 <Monitor className="w-5 h-5 text-[#D9F94D] shrink-0 mt-0.5" />
                 <div className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                   <strong className="text-white">Best Event Setup:</strong> Use a Laptop or
@@ -869,8 +927,8 @@ export const LandingPageClient = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-start lg:items-end gap-4">
-              <div className="w-full lg:max-w-sm h-36 rounded-2xl overflow-hidden border border-white/15 relative">
+            <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-end gap-4">
+              <div className="w-full lg:max-w-sm h-32 sm:h-36 rounded-2xl overflow-hidden border border-white/15 relative">
                 <img
                   src="/assets/stedium/stedium2.webp"
                   alt="Stage Projector Preview"
@@ -886,7 +944,7 @@ export const LandingPageClient = () => {
               <button
                 type="button"
                 onClick={() => handleLaunchClick('/admin')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-[#0B1117] bg-[#D9F94D] hover:bg-[#e5ff6e] transition-all cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-[#0B1117] bg-[#D9F94D] hover:bg-[#e5ff6e] transition-all cursor-pointer"
               >
                 <span>Test Software Now</span>
                 <ArrowUpRight className="w-4 h-4" />
@@ -895,11 +953,11 @@ export const LandingPageClient = () => {
           </div>
 
           {/* Bottom Spec Table */}
-          <div className="relative z-10 pt-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="relative z-10 pt-6 sm:pt-8 grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4">
             {SPEC_ITEMS.map((spec) => (
               <div
                 key={spec.label}
-                className="rounded-2xl bg-white/5 border border-white/10 p-4"
+                className="rounded-2xl bg-white/5 border border-white/10 p-3.5 sm:p-4"
               >
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[#D9F94D] mb-1">
                   {spec.label}
@@ -917,18 +975,18 @@ export const LandingPageClient = () => {
       {/* ══════════════════════════════════════════════════════════════════
           7. EDITORIAL FOOTER + OVERSIZED WATERMARK (MOVA STYLE)
       ══════════════════════════════════════════════════════════════════ */}
-      <footer className="px-4 sm:px-6 lg:px-8 pt-4 pb-8">
+      <footer className="px-3.5 sm:px-6 lg:px-8 pt-2 sm:pt-4 pb-8">
         <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-start pb-10">
-            <div className="md:col-span-5 flex items-center gap-3">
-              <div className="w-28 h-20 rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8 items-start pb-8 sm:pb-10">
+            <div className="md:col-span-5 grid grid-cols-2 sm:flex items-center gap-3">
+              <div className="w-full sm:w-28 h-20 rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
                 <img
                   src="/assets/tactical_pitch_3d.webp"
                   alt="Pitch"
                   className="w-full h-full object-cover"
                 />
               </div>
-              <div className="w-28 h-20 rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
+              <div className="w-full sm:w-28 h-20 rounded-2xl overflow-hidden border border-slate-200 shadow-sm">
                 <img
                   src="/assets/stedium/stedium2.webp"
                   alt="Arena"
@@ -937,34 +995,34 @@ export const LandingPageClient = () => {
               </div>
             </div>
 
-            <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-              <p className="text-base sm:text-xl font-medium text-[#0F172A] max-w-md leading-snug">
+            <div className="md:col-span-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 sm:gap-5">
+              <p className="text-sm sm:text-xl font-medium text-[#0F172A] max-w-md leading-snug">
                 A modern sports auction platform built for clubs, hosts, and live stadium
                 screens.
               </p>
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={handleOpenBookModal}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-[#0F172A] bg-white border border-slate-300 hover:bg-slate-100 transition-colors cursor-pointer"
                 >
-                  <MessageCircle className="w-4 h-4 text-emerald-600" />
+                  <MessageCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>Book Event</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleLaunchClick('/demo')}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#0F172A] hover:bg-blue-600 transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-3 rounded-full text-xs sm:text-sm font-semibold text-white bg-[#0F172A] hover:bg-blue-600 transition-colors cursor-pointer"
                 >
                   <span>Try Live Demo</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4 shrink-0" />
                 </button>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4 py-4 border-t border-slate-200 text-xs text-slate-500">
-            <div className="flex flex-wrap items-center gap-5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between gap-3 sm:gap-4 py-4 border-t border-slate-200 text-xs text-slate-500">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
               {NAV_ITEMS.map((item) => (
                 <a
                   key={item.id}
@@ -982,7 +1040,7 @@ export const LandingPageClient = () => {
           {/* Oversized Watermark */}
           <div
             className="mt-4 text-center font-extrabold tracking-tight text-slate-200/80 select-none leading-none overflow-hidden uppercase"
-            style={{ fontSize: 'clamp(40px, 10.5vw, 148px)' }}
+            style={{ fontSize: 'clamp(30px, 10.2vw, 148px)' }}
           >
             TOTAL SPORTS.
           </div>
@@ -993,8 +1051,8 @@ export const LandingPageClient = () => {
           FIRST-CLICK LAPTOP / DESKTOP RECOMMENDATION MODAL
       ══════════════════════════════════════════════════════════════════ */}
       {showDeviceModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-3xl border border-white/15 bg-[#0D1322]/95 backdrop-blur-2xl text-white p-6 sm:p-7 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
+          <div className="w-full max-w-lg max-h-[92dvh] overflow-y-auto my-auto rounded-3xl border border-white/15 bg-[#0D1322]/95 backdrop-blur-2xl text-white p-5 sm:p-7 shadow-2xl relative">
             <button
               type="button"
               onClick={() => setShowDeviceModal(false)}
@@ -1062,8 +1120,8 @@ export const LandingPageClient = () => {
           REGISTER / BOOK TOURNAMENT MODAL → DIRECT TO WHATSAPP
       ══════════════════════════════════════════════════════════════════ */}
       {showBookModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-3xl border border-white/15 bg-[#0D1322]/95 backdrop-blur-2xl text-white p-6 sm:p-7 shadow-2xl relative">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-3.5 sm:p-4 overflow-y-auto">
+          <div className="w-full max-w-md max-h-[92dvh] overflow-y-auto my-auto rounded-3xl border border-white/15 bg-[#0D1322]/95 backdrop-blur-2xl text-white p-5 sm:p-7 shadow-2xl relative">
             <button
               type="button"
               onClick={() => setShowBookModal(false)}
@@ -1096,7 +1154,7 @@ export const LandingPageClient = () => {
                   value={bookingForm.name}
                   onChange={(e) => setBookingForm((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="e.g. Adnan • Super Premier League"
-                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D9F94D]"
+                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D9F94D]"
                 />
               </div>
 
@@ -1110,7 +1168,7 @@ export const LandingPageClient = () => {
                   required
                   value={bookingForm.date}
                   onChange={(e) => setBookingForm((prev) => ({ ...prev, date: e.target.value }))}
-                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-[#D9F94D] [color-scheme:dark]"
+                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-[#D9F94D] [color-scheme:dark]"
                 />
               </div>
 
@@ -1125,7 +1183,7 @@ export const LandingPageClient = () => {
                   value={bookingForm.place}
                   onChange={(e) => setBookingForm((prev) => ({ ...prev, place: e.target.value }))}
                   placeholder="e.g. Kozhikode, Kerala"
-                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D9F94D]"
+                  className="w-full rounded-xl bg-black/40 border border-white/15 px-3.5 py-2.5 text-base sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-[#D9F94D]"
                 />
               </div>
 
