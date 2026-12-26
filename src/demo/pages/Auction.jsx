@@ -14,6 +14,7 @@ import { storageService } from '../../services/storageService';
 import { broadcastBus } from '../../utils/broadcastChannel';
 import { createRealisticPlayerPortrait } from '../../utils/fifaPlayerGenerator';
 import { ConfirmModal } from '../../components/common/ConfirmModal';
+import { ResolvedPlayerImage } from '../../services/playerMediaCache.jsx';
 
 // Position color helper
 const getPosColor = (pos) => {
@@ -567,8 +568,9 @@ export const Auction = () => {
                     background: 'radial-gradient(circle at 50% 25%, rgba(26, 86, 219, 0.18), #070A0F 88%)', flexShrink: 0,
                     border: isActive ? `1.5px solid ${posColor}` : '1px solid rgba(255,255,255,0.08)'
                   }}>
-                    <img
+                    <ResolvedPlayerImage
                       src={player.photoUrl || player.photo || ''}
+                      fallbackSrc={createRealisticPlayerPortrait(player.name, player.position)}
                       alt=""
                       style={{ width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'top center', imageRendering: 'auto', transform: `scale(${player.photoScale || 1})` }}
                       onError={(e) => {
@@ -648,8 +650,9 @@ export const Auction = () => {
                       border: `2px solid ${getPosColor(activePlayer.position)}60`,
                       boxShadow: `0 8px 24px ${getPosColor(activePlayer.position)}25`
                     }}>
-                      <img
+                      <ResolvedPlayerImage
                         src={activePlayer.photoUrl || activePlayer.photo || ''}
+                        fallbackSrc={createRealisticPlayerPortrait(activePlayer.name, activePlayer.position)}
                         alt={activePlayer.name}
                         style={{
                           width: '100%', height: '100%', objectFit: 'contain', objectPosition: 'top center', imageRendering: 'auto',
