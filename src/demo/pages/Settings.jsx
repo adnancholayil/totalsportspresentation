@@ -57,7 +57,7 @@ export const Settings = () => {
   };
 
   return (
-    <div className="p-3 sm:p-6 md:p-8 max-w-[1200px] mx-auto min-h-full overflow-y-auto pb-28 sm:pb-12 space-y-6">
+    <div className="w-full p-3 sm:p-6 md:p-8 min-h-full overflow-y-auto pb-28 sm:pb-12 space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[var(--border-subtle)]">
         <div>

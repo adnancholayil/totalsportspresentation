@@ -6,7 +6,7 @@ import { formatCurrency } from '../../utils/currency';
 import { EFootballCard } from '../../components/common/EFootballCard';
 import { PlayerCardShowcase } from '../../components/projector/PlayerCardShowcase';
 import { PlayerImageUploader } from '../../components/common/PlayerImageUploader';
-import { Plus, Edit2, Trash2, X, Search, Grid, List, Upload, Eye, Zap, Lock, Download } from 'lucide-react';
+import { Plus, Edit2, Trash2, X, Search, Grid, List, Upload, Eye, Zap, Lock, Download, ArrowUpDown, ArrowUp, ArrowDown, CheckSquare, Square } from 'lucide-react';
 import { downloadAllPlayerCardsZip, downloadSinglePlayerCard } from '../../utils/cardExporter';
 import { playerService } from '../../services/playerService';
 import { storageService } from '../../services/storageService';
@@ -15,12 +15,37 @@ import { ConfirmModal } from '../../components/common/ConfirmModal';
 import { compressImageDataUrl } from '../../utils/imageCompressor';
 import { ResolvedPlayerImage } from '../../services/playerMediaCache.jsx';
 
+const ALLOWED_POSITIONS = ['GK', 'CB', 'CMF', 'CF', 'LW', 'RW'];
+
+const normalizePosition = (pos) => {
+  const p = (pos || '').toUpperCase().trim();
+  if (ALLOWED_POSITIONS.includes(p)) return p;
+  if (['LB', 'RB', 'LWB', 'RWB', 'LCB', 'RCB', 'DEF'].includes(p)) return 'CB';
+  if (['CM', 'AM', 'DM', 'CDM', 'CAM', 'MID'].includes(p)) return 'CMF';
+  if (['ST', 'LF', 'RF', 'FWD'].includes(p)) return 'CF';
+  return 'CF';
+};
+
+const getCategoryForPosition = (pos) => {
+  const p = (pos || '').toUpperCase().trim();
+  if (p === 'GK') return 'Goalkeeper';
+  if (['CB', 'LB', 'RB', 'LWB', 'RWB'].includes(p)) return 'Defender';
+  if (['CMF', 'CM', 'DM', 'AM', 'CDM', 'CAM'].includes(p)) return 'Midfielder';
+  return 'Forward';
+};
+
 const getPosColor = (pos) => {
   const p = (pos || '').toUpperCase();
   if (p === 'GK') return '#F59E0B';
   if (['CB', 'LB', 'RB', 'LWB', 'RWB'].includes(p)) return '#3B82F6';
-  if (['CM', 'DM', 'AM', 'CDM', 'CAM'].includes(p)) return '#22C55E';
+  if (['CMF', 'CM', 'DM', 'AM', 'CDM', 'CAM'].includes(p)) return '#22C55E';
   return '#EF4444';
+};
+
+const getPlayerRatingValue = (player) => {
+  const raw = player?.overallRating ?? player?.rating ?? player?.ovr;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? num : 97;
 };
 
 export const Players = () => {
@@ -28,6 +53,7 @@ export const Players = () => {
   const [filter, setFilter] = useState('ALL');
   const [positionFilter, setPositionFilter] = useState('ALL');
   const [teamFilter, setTeamFilter] = useState('ALL');
+  const [sortBy, setSortBy] = useState('DEFAULT');
   const [search, setSearch] = useState('');
   const [viewMode, setViewMode] = useState('table');
   const [showModal, setShowModal] = useState(false);
@@ -39,15 +65,19 @@ export const Players = () => {
   const [alertState, setAlertState] = useState(null);
   const [exportProgress, setExportProgress] = useState(null);
   const [isDownloadingSingle, setIsDownloadingSingle] = useState(false);
+  const [selectedPlayerIds, setSelectedPlayerIds] = useState([]);
   const exportAbortRef = useRef(null);
 
-  const handleDownloadAllCardsZip = async () => {
-    if (!players.length || exportProgress) return;
+  const selectedIdSet = new Set(selectedPlayerIds);
+  const selectedPlayers = players.filter(p => selectedIdSet.has(p.id));
+
+  const runZipExport = async (targetPlayers, titlePrefix = 'Cards') => {
+    if (!targetPlayers.length || exportProgress) return;
     const controller = new AbortController();
     exportAbortRef.current = controller;
-    setExportProgress({ current: 0, total: players.length, playerName: 'Preparing fonts & textures...' });
+    setExportProgress({ current: 0, total: targetPlayers.length, playerName: 'Preparing fonts & textures...' });
     try {
-      const result = await downloadAllPlayerCardsZip(players, {
+      const result = await downloadAllPlayerCardsZip(targetPlayers, {
         tournament,
         teams,
         signal: controller.signal,
@@ -56,8 +86,8 @@ export const Players = () => {
       const sizeMb = (result.sizeBytes / (1024 * 1024)).toFixed(1);
       setExportProgress(null);
       setAlertState({
-        title: 'Cards Export Complete',
-        message: `Successfully packaged ${result.count} HD player cards (${sizeMb} MB) into a ZIP archive.`,
+        title: `${titlePrefix} Export Complete`,
+        message: `Successfully packaged ${result.count} HD player card${result.count === 1 ? '' : 's'} (${sizeMb} MB) into a ZIP archive.`,
         type: 'info',
       });
     } catch (err) {
@@ -72,6 +102,17 @@ export const Players = () => {
     } finally {
       exportAbortRef.current = null;
     }
+  };
+
+  const handleDownloadAllCardsZip = () => runZipExport(players, 'All Cards');
+
+  const handleDownloadSelectedCards = async () => {
+    if (selectedPlayers.length === 0) return;
+    if (selectedPlayers.length === 1) {
+      await handleDownloadSingleCard(selectedPlayers[0]);
+      return;
+    }
+    await runZipExport(selectedPlayers, 'Selected Cards');
   };
 
   const handleCancelExport = () => {
@@ -96,14 +137,12 @@ export const Players = () => {
     }
   };
   const [formData, setFormData] = useState({
-    name: '', number: '', position: 'ST', basePrice: 500, category: 'Forward', photoUrl: '', presentationPng: '', photoScale: 1, photoOffsetX: 0, photoOffsetY: 0,
+    name: '', number: '', position: 'CF', overallRating: 97, basePrice: 500, category: 'Forward', photoUrl: '', presentationPng: '', photoScale: 1, photoOffsetX: 0, photoOffsetY: 0,
     age: '', height: '', preferredFoot: '', bio: '',
   });
 
   const teamById = new Map(teams.map(t => [t.id, t]));
-  const availablePositions = Array.from(
-    new Set(players.map(p => (p.position || '').toUpperCase().trim()).filter(Boolean))
-  ).sort();
+  const availablePositions = ALLOWED_POSITIONS;
 
   const filtered = players.filter(p => {
     const matchFilter = filter === 'ALL' || p.status === filter;
@@ -119,11 +158,13 @@ export const Players = () => {
     const team = p.teamId ? teamById.get(p.teamId) : null;
     const numStr = String(p.number ?? '').trim();
     const paddedNum = numStr ? numStr.padStart(2, '0') : '';
+    const ovrStr = String(p.overallRating ?? p.rating ?? p.ovr ?? '').trim();
     const searchableFields = [
       p.name || '',
       posUpper,
       p.secondaryPosition || '',
       p.category || '',
+      ovrStr,
       numStr,
       paddedNum,
       p.status || '',
@@ -146,11 +187,49 @@ export const Players = () => {
     return matchFilter && matchPos && matchTeam && matchSearch;
   });
 
+  const sortedPlayers =
+    sortBy === 'DEFAULT'
+      ? filtered
+      : [...filtered].sort((a, b) => {
+          const diff = getPlayerRatingValue(b) - getPlayerRatingValue(a);
+          return sortBy === 'RATING_DESC' ? diff : -diff;
+        });
+
+  const cycleRatingSort = () => {
+    setSortBy(prev =>
+      prev === 'RATING_DESC' ? 'RATING_ASC' : prev === 'RATING_ASC' ? 'DEFAULT' : 'RATING_DESC'
+    );
+  };
+
+  const visibleSelectedCount = sortedPlayers.filter(p => selectedIdSet.has(p.id)).length;
+  const allVisibleSelected = sortedPlayers.length > 0 && visibleSelectedCount === sortedPlayers.length;
+
+  const toggleSelectPlayer = (playerId) => {
+    setSelectedPlayerIds(prev =>
+      prev.includes(playerId) ? prev.filter(id => id !== playerId) : [...prev, playerId]
+    );
+  };
+
+  const toggleSelectAllVisible = () => {
+    if (sortedPlayers.length === 0) return;
+    const visibleIds = sortedPlayers.map(p => p.id);
+    if (allVisibleSelected) {
+      const visibleSet = new Set(visibleIds);
+      setSelectedPlayerIds(prev => prev.filter(id => !visibleSet.has(id)));
+    } else {
+      setSelectedPlayerIds(prev => Array.from(new Set([...prev, ...visibleIds])));
+    }
+  };
+
+  const clearSelectedPlayers = () => setSelectedPlayerIds([]);
+
   const handleOpen = (player = null) => {
     if (player) {
       setEditingPlayer(player);
       setFormData({
         ...player,
+        position: normalizePosition(player.position),
+        overallRating: player.overallRating ?? player.rating ?? player.ovr ?? 97,
         photoUrl: player.photoUrl || '',
         presentationPng: player.presentationPng || '',
         photoScale: player.photoScale || 1,
@@ -166,7 +245,8 @@ export const Players = () => {
       setFormData({
         name: '',
         number: `${players.length + 1}`,
-        position: 'ST',
+        position: 'CF',
+        overallRating: 97,
         basePrice: tournament?.minBid || 500,
         category: 'Forward',
         photoUrl: '',
@@ -186,6 +266,11 @@ export const Players = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const finalData = { ...formData };
+    const parsedRating = Math.max(1, Math.min(99, parseInt(finalData.overallRating, 10) || 97));
+    finalData.overallRating = parsedRating;
+    finalData.rating = parsedRating;
+    finalData.position = normalizePosition(finalData.position);
+    finalData.category = getCategoryForPosition(finalData.position);
 
     // Optimize oversized base64 images cleanly while enhancing low-res cutouts (stored safely in IndexedDB)
     if (finalData.photoUrl && finalData.photoUrl.startsWith('data:image') && finalData.photoUrl.length > 650000) {
@@ -246,14 +331,27 @@ export const Players = () => {
 
         <div className="flex flex-wrap gap-2.5 items-center">
           <button
-            onClick={handleDownloadAllCardsZip}
-            disabled={players.length === 0 || !!exportProgress}
+            onClick={selectedPlayers.length > 0 ? handleDownloadSelectedCards : handleDownloadAllCardsZip}
+            disabled={players.length === 0 || !!exportProgress || isDownloadingSingle}
             className="btn-ghost flex-1 sm:flex-none justify-center"
-            style={{ padding: '9px 16px', fontSize: 13, gap: 8, opacity: players.length === 0 ? 0.5 : 1 }}
-            title="Download all players' HD card images as a ZIP file"
+            style={{
+              padding: '9px 16px',
+              fontSize: 13,
+              gap: 8,
+              opacity: players.length === 0 ? 0.5 : 1,
+              borderColor: selectedPlayers.length > 0 ? 'rgba(56, 189, 248, 0.5)' : undefined,
+              color: selectedPlayers.length > 0 ? '#7DD3FC' : undefined,
+            }}
+            title={selectedPlayers.length > 0 ? 'Download selected player cards' : "Download all players' HD card images as a ZIP file"}
           >
             <Download className="w-4 h-4" />
-            {exportProgress ? `Exporting ${exportProgress.current}/${exportProgress.total}...` : 'Download Cards (.zip)'}
+            {exportProgress
+              ? `Exporting ${exportProgress.current}/${exportProgress.total}...`
+              : selectedPlayers.length === 1
+                ? 'Download Selected (PNG)'
+                : selectedPlayers.length > 1
+                  ? `Download Selected (${selectedPlayers.length} .zip)`
+                  : 'Download Cards (.zip)'}
           </button>
           <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-500/10 border border-amber-400/25 text-xs font-semibold text-amber-300">
             <Lock className="w-3.5 h-3.5 shrink-0" />
@@ -346,6 +444,24 @@ export const Players = () => {
             ))}
           </select>
 
+          {/* Rating Sort */}
+          <select
+            value={sortBy}
+            onChange={e => setSortBy(e.target.value)}
+            aria-label="Sort players by rating"
+            style={{
+              padding: '9px 12px',
+              background: 'var(--spl-panel)', border: `1px solid ${sortBy !== 'DEFAULT' ? 'rgba(245, 158, 11, 0.5)' : 'var(--border-default)'}`,
+              borderRadius: 6, color: sortBy === 'DEFAULT' ? 'var(--text-secondary)' : 'var(--spl-gold-light)',
+              fontFamily: 'var(--font-display)', fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', outline: 'none',
+              cursor: 'pointer',
+            }}
+          >
+            <option value="DEFAULT">SORT: DEFAULT</option>
+            <option value="RATING_DESC">RATING: HIGH → LOW</option>
+            <option value="RATING_ASC">RATING: LOW → HIGH</option>
+          </select>
+
           {/* View toggle */}
           <div style={{ display: 'flex', background: 'var(--spl-panel)', borderRadius: 6, padding: 4, border: '1px solid var(--border-subtle)', gap: 4 }}>
             {[{ mode: 'table', Icon: List }, { mode: 'grid', Icon: Grid }].map(({ mode, Icon }) => (
@@ -402,13 +518,111 @@ export const Players = () => {
         </div>
       </div>
 
+      {/* ── SELECTION & CARD DOWNLOAD BAR ── */}
+      {sortedPlayers.length > 0 && (
+        <div
+          className="w-full flex flex-wrap items-center justify-between gap-3 mb-4 px-3.5 py-2.5 rounded-lg"
+          style={{
+            background: selectedPlayers.length > 0 ? 'rgba(14, 165, 233, 0.08)' : 'var(--spl-panel)',
+            border: `1px solid ${selectedPlayers.length > 0 ? 'rgba(56, 189, 248, 0.35)' : 'var(--border-subtle)'}`,
+          }}
+        >
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleSelectAllVisible}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 7,
+                padding: '6px 12px', borderRadius: 6, cursor: 'pointer',
+                background: allVisibleSelected ? 'rgba(56, 189, 248, 0.2)' : 'var(--spl-elevated)',
+                border: `1px solid ${allVisibleSelected ? 'rgba(56, 189, 248, 0.5)' : 'var(--border-default)'}`,
+                color: allVisibleSelected ? '#7DD3FC' : 'var(--text-primary)',
+                fontFamily: 'var(--font-display)', fontSize: 11, fontWeight: 700, letterSpacing: '0.08em',
+              }}
+            >
+              {allVisibleSelected ? <CheckSquare className="w-3.5 h-3.5" /> : <Square className="w-3.5 h-3.5" />}
+              <span>{allVisibleSelected ? `DESELECT ALL (${sortedPlayers.length})` : `SELECT ALL (${sortedPlayers.length})`}</span>
+            </button>
+
+            {selectedPlayers.length > 0 ? (
+              <>
+                <span style={{ fontFamily: 'var(--font-display)', fontSize: 12, fontWeight: 700, color: '#38BDF8', letterSpacing: '0.06em' }}>
+                  {selectedPlayers.length} SELECTED
+                </span>
+                <button
+                  type="button"
+                  onClick={clearSelectedPlayers}
+                  style={{
+                    padding: '5px 10px', borderRadius: 5, cursor: 'pointer',
+                    background: 'transparent', border: '1px solid var(--border-default)',
+                    color: 'var(--text-muted)', fontSize: 11, fontWeight: 600,
+                  }}
+                >
+                  Clear
+                </button>
+              </>
+            ) : (
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                Select players or click <Download className="inline w-3.5 h-3.5 mx-0.5 text-sky-400" /> on any player to download card image
+              </span>
+            )}
+          </div>
+
+          {selectedPlayers.length > 0 && (
+            <button
+              type="button"
+              onClick={handleDownloadSelectedCards}
+              disabled={!!exportProgress || isDownloadingSingle}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 7,
+                padding: '7px 14px', borderRadius: 6, cursor: exportProgress || isDownloadingSingle ? 'wait' : 'pointer',
+                background: 'linear-gradient(90deg, #0284C7, #0EA5E9)',
+                border: '1px solid rgba(125, 211, 252, 0.45)',
+                color: '#fff', fontFamily: 'var(--font-display)', fontSize: 12, fontWeight: 700, letterSpacing: '0.08em',
+              }}
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>
+                {selectedPlayers.length === 1
+                  ? 'DOWNLOAD SELECTED CARD (PNG)'
+                  : `DOWNLOAD ${selectedPlayers.length} SELECTED CARDS (.ZIP)`}
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* ── GRID VIEW ── */}
       {viewMode === 'grid' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 250px), 1fr))', gap: 20, justifyItems: 'center' }}>
-          {filtered.length > 0 ? filtered.map(player => {
+          {sortedPlayers.length > 0 ? sortedPlayers.map(player => {
             const team = teams.find(t => t.id === player.teamId);
+            const isSelected = selectedIdSet.has(player.id);
             return (
-              <div key={player.id} style={{ position: 'relative', width: '100%', maxWidth: 300, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+              <div
+                key={player.id}
+                style={{
+                  position: 'relative', width: '100%', maxWidth: 300, display: 'flex', flexDirection: 'column', alignItems: 'center',
+                  borderRadius: 12, padding: 6,
+                  outline: isSelected ? '2px solid #38BDF8' : 'none',
+                  background: isSelected ? 'rgba(56, 189, 248, 0.08)' : 'transparent',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => toggleSelectPlayer(player.id)}
+                  title={isSelected ? 'Deselect player' : 'Select player'}
+                  style={{
+                    position: 'absolute', top: 10, right: 10, zIndex: 35,
+                    width: 28, height: 28, borderRadius: 6, cursor: 'pointer',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    background: isSelected ? '#0284C7' : 'rgba(0,0,0,0.75)',
+                    border: `1px solid ${isSelected ? '#7DD3FC' : 'rgba(255,255,255,0.2)'}`,
+                    color: '#fff',
+                  }}
+                >
+                  {isSelected ? <CheckSquare className="w-4 h-4" /> : <Square className="w-4 h-4" />}
+                </button>
                 <div style={{
                   position: 'absolute', top: 10, left: 10, zIndex: 30,
                   display: 'flex', gap: 6,
@@ -420,6 +634,9 @@ export const Players = () => {
                 >
                   <button onClick={() => setPreviewPlayer(player)} title="Preview Card" style={{ padding: 5, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--spl-gold-light)' }}>
                     <Eye className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => handleDownloadSingleCard(player)} title="Download Card PNG" style={{ padding: 5, background: 'none', border: 'none', cursor: 'pointer', color: '#38BDF8' }}>
+                    <Download className="w-4 h-4" />
                   </button>
                 </div>
                 <EFootballCard player={player} size="md" onClick={() => setPreviewPlayer(player)} />
@@ -446,10 +663,46 @@ export const Players = () => {
       {/* ── TABLE VIEW ── */}
       {viewMode === 'table' && (
         <div className="w-full overflow-x-auto bg-[var(--spl-panel)] border border-[var(--border-subtle)] rounded-xl">
-          <table style={{ width: '100%', minWidth: 680, borderCollapse: 'collapse' }}>
+          <table style={{ width: '100%', minWidth: 780, borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid var(--border-default)', background: 'var(--spl-elevated)' }}>
-                {['Player', 'Position', 'Base Price', 'Status', 'Team', 'Actions'].map(h => (
+                <th style={{ padding: '14px 12px 14px 18px', width: 42, textAlign: 'center' }}>
+                  <input
+                    type="checkbox"
+                    checked={allVisibleSelected}
+                    onChange={toggleSelectAllVisible}
+                    aria-label="Select all visible players"
+                    title="Select all visible players"
+                    style={{ width: 16, height: 16, accentColor: '#0EA5E9', cursor: 'pointer' }}
+                  />
+                </th>
+                {['Player', 'Position'].map(h => (
+                  <th key={h} style={{
+                    padding: '14px 18px', textAlign: 'left',
+                    fontFamily: 'var(--font-display)', fontSize: 11, fontWeight: 700,
+                    color: 'var(--text-secondary)', letterSpacing: '0.15em', textTransform: 'uppercase',
+                  }}>
+                    {h}
+                  </th>
+                ))}
+                <th
+                  onClick={cycleRatingSort}
+                  title="Click to sort by Rating (High to Low / Low to High)"
+                  style={{
+                    padding: '14px 18px', textAlign: 'left', cursor: 'pointer', userSelect: 'none',
+                    fontFamily: 'var(--font-display)', fontSize: 11, fontWeight: 700,
+                    color: sortBy !== 'DEFAULT' ? 'var(--spl-gold-light)' : 'var(--text-secondary)',
+                    letterSpacing: '0.15em', textTransform: 'uppercase',
+                  }}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span>Rating</span>
+                    {sortBy === 'RATING_DESC' && <ArrowDown className="w-3.5 h-3.5" />}
+                    {sortBy === 'RATING_ASC' && <ArrowUp className="w-3.5 h-3.5" />}
+                    {sortBy === 'DEFAULT' && <ArrowUpDown className="w-3.5 h-3.5 opacity-60" />}
+                  </span>
+                </th>
+                {['Base Price', 'Status', 'Team', 'Actions'].map(h => (
                   <th key={h} style={{
                     padding: '14px 18px', textAlign: 'left',
                     fontFamily: 'var(--font-display)', fontSize: 11, fontWeight: 700,
@@ -461,19 +714,32 @@ export const Players = () => {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((player, i) => {
+              {sortedPlayers.map((player, i) => {
                 const team = teams.find(t => t.id === player.teamId);
                 const posColor = getPosColor(player.position);
+                const playerRating = getPlayerRatingValue(player);
+                const isSelected = selectedIdSet.has(player.id);
                 return (
                   <tr
                     key={player.id}
                     style={{
-                      borderBottom: i < filtered.length - 1 ? '1px solid var(--border-subtle)' : 'none',
+                      borderBottom: i < sortedPlayers.length - 1 ? '1px solid var(--border-subtle)' : 'none',
+                      background: isSelected ? 'rgba(56, 189, 248, 0.08)' : '',
                       transition: 'background 0.12s',
                     }}
-                    onMouseEnter={e => e.currentTarget.style.background = 'var(--spl-elevated)'}
-                    onMouseLeave={e => e.currentTarget.style.background = ''}
+                    onMouseEnter={e => e.currentTarget.style.background = isSelected ? 'rgba(56, 189, 248, 0.14)' : 'var(--spl-elevated)'}
+                    onMouseLeave={e => e.currentTarget.style.background = isSelected ? 'rgba(56, 189, 248, 0.08)' : ''}
                   >
+                    {/* Select */}
+                    <td style={{ padding: '14px 12px 14px 18px', textAlign: 'center' }}>
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelectPlayer(player.id)}
+                        aria-label={`Select ${player.name}`}
+                        style={{ width: 16, height: 16, accentColor: '#0EA5E9', cursor: 'pointer' }}
+                      />
+                    </td>
                     {/* Player */}
                     <td style={{ padding: '14px 18px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -494,7 +760,7 @@ export const Players = () => {
                             {player.name}
                           </div>
                           <div style={{ fontFamily: 'var(--font-body)', fontSize: 12, color: 'var(--text-muted)', marginTop: 2 }}>
-                            #{String(player.number || '10').padStart(2, '0')}
+                            #{String(player.number || '10').padStart(2, '0')} · {player.overallRating ?? player.rating ?? player.ovr ?? 97} OVR
                           </div>
                         </div>
                       </div>
@@ -508,7 +774,20 @@ export const Players = () => {
                         fontFamily: 'var(--font-display)', fontSize: 12, fontWeight: 700,
                         color: posColor, letterSpacing: '0.08em',
                       }}>
-                        {(player.position || 'ST').toUpperCase()}
+                        {(player.position || 'CF').toUpperCase()}
+                      </span>
+                    </td>
+
+                    {/* Rating */}
+                    <td style={{ padding: '14px 18px' }}>
+                      <span style={{
+                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                        minWidth: 38, padding: '3px 8px', borderRadius: 5,
+                        background: 'rgba(245, 158, 11, 0.14)', border: '1px solid rgba(245, 158, 11, 0.35)',
+                        fontFamily: 'var(--font-display)', fontSize: 13, fontWeight: 800,
+                        color: 'var(--spl-gold-light)', letterSpacing: '0.05em',
+                      }}>
+                        {playerRating}
                       </span>
                     </td>
 
@@ -543,6 +822,7 @@ export const Players = () => {
                       <div style={{ display: 'flex', gap: 6 }}>
                         {[
                           { icon: Eye, action: () => setPreviewPlayer(player), title: 'Preview Card', color: 'var(--spl-gold-light)' },
+                          { icon: Download, action: () => handleDownloadSingleCard(player), title: 'Download Card PNG', color: '#38BDF8' },
                         ].map(({ icon: Icon, action, title, color }) => (
                           <button
                             key={title}
@@ -560,9 +840,9 @@ export const Players = () => {
                   </tr>
                 );
               })}
-              {filtered.length === 0 && (
+              {sortedPlayers.length === 0 && (
                 <tr>
-                  <td colSpan={6} style={{ padding: '50px', textAlign: 'center', fontFamily: 'var(--font-display)', fontSize: 14, color: 'var(--text-muted)', letterSpacing: '0.15em' }}>
+                  <td colSpan={8} style={{ padding: '50px', textAlign: 'center', fontFamily: 'var(--font-display)', fontSize: 14, color: 'var(--text-muted)', letterSpacing: '0.15em' }}>
                     NO PLAYERS FOUND
                   </td>
                 </tr>
@@ -616,6 +896,7 @@ export const Players = () => {
                   onChangePhotoOffsetY={newY => setFormData(prev => ({ ...prev, photoOffsetY: newY }))}
                   playerName={formData.name}
                   playerPosition={formData.position}
+                  playerRating={formData.overallRating}
                 />
               </div>
 
@@ -664,26 +945,52 @@ export const Players = () => {
                         className="input-field"
                         style={{ padding: '8px 12px' }}
                       >
-                        {['ST', 'LW', 'RW', 'AM', 'CM', 'DM', 'CAM', 'CDM', 'CB', 'LB', 'RB', 'GK'].map(p => (
+                        {ALLOWED_POSITIONS.map(p => (
                           <option key={p} value={p}>{p}</option>
                         ))}
                       </select>
                     </div>
                   </div>
 
-                  {/* Base Price */}
-                  <div>
-                    <label style={{ fontFamily: 'var(--font-display)', fontSize: 9, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.2em', display: 'block', marginBottom: 5 }}>
-                      BASE PRICE ({tournament?.currency || '$'})
-                    </label>
-                    <input
-                      type="number"
-                      value={formData.basePrice}
-                      onChange={e => setFormData({ ...formData, basePrice: parseInt(e.target.value, 10) || 0 })}
-                      required
-                      className="input-field"
-                      style={{ padding: '8px 12px' }}
-                    />
+                  {/* Rating & Base Price */}
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                    <div>
+                      <label style={{ fontFamily: 'var(--font-display)', fontSize: 9, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.2em', display: 'block', marginBottom: 5 }}>
+                        RATING (1–99)
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={99}
+                        value={formData.overallRating}
+                        onChange={e => {
+                          const raw = e.target.value;
+                          if (raw === '') {
+                            setFormData({ ...formData, overallRating: '' });
+                            return;
+                          }
+                          const num = Math.max(1, Math.min(99, parseInt(raw, 10) || 1));
+                          setFormData({ ...formData, overallRating: num });
+                        }}
+                        required
+                        placeholder="97"
+                        className="input-field"
+                        style={{ padding: '8px 12px' }}
+                      />
+                    </div>
+                    <div>
+                      <label style={{ fontFamily: 'var(--font-display)', fontSize: 9, fontWeight: 700, color: 'var(--text-muted)', letterSpacing: '0.2em', display: 'block', marginBottom: 5 }}>
+                        BASE PRICE ({tournament?.currency || '$'})
+                      </label>
+                      <input
+                        type="number"
+                        value={formData.basePrice}
+                        onChange={e => setFormData({ ...formData, basePrice: parseInt(e.target.value, 10) || 0 })}
+                        required
+                        className="input-field"
+                        style={{ padding: '8px 12px' }}
+                      />
+                    </div>
                   </div>
 
                   {/* Optional Attributes: Age, Height, Foot */}
